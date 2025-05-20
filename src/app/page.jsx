@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import LinkAddForm from "./link-add-form.jsx";
 
@@ -11,7 +12,10 @@ async function getLinks() {
 }
 
 export default async function Home() {
-	const links = await getLinks();
+	const res = await getLinks();
+	const links = res.results;
+	const count = res.count;
+
 	return (
 		<>
 			<h1>Link Manager</h1>
@@ -24,6 +28,7 @@ export default async function Home() {
 					</li>
 				))}
 			</ul>
+			<Paginator count={count} prefix="/" />
 
 			<h2>Add New Link</h2>
 			<LinkAddForm />
