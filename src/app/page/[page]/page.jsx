@@ -1,8 +1,8 @@
-import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import LinkAddForm from "../../link-add-form.jsx";
+import LinkListItem from "../../link-list-item.jsx";
 
 async function getLinks(page, {sort = "createdAtDesc", limit = 25}) {
 	const res = await fetch(`http://localhost:3000/api/links?page=${page}&sort=${sort}&limit=${limit}`);
@@ -30,9 +30,7 @@ export default async function LinksPageView({params, searchParams}) {
 
 			<ul className="link-list">
 				{links.map(link => (
-					<li key={link.linkId}>
-						<Link href={`/link/${link.linkId}`}>{link.url}</Link>
-					</li>
+					<LinkListItem link={link} key={link.linkId} />
 				))}
 			</ul>
 			<Paginator page={parsedPage} count={count} limit={parsedLimit} prefix="/" />
