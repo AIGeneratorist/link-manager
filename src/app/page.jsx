@@ -26,7 +26,7 @@ export default async function Home({searchParams}) {
 			<h1>Link Manager</h1>
 			<SearchBox />
 
-			<ul>
+			<ul className="link-list">
 				{links.map(link => (
 					<li key={link.linkId}>
 						<Link href={`/link/${link.linkId}`}>{link.url}</Link>

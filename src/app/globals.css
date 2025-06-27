@@ -1,4 +1,68 @@
+@import url("https://fonts.googleapis.com/css?family=Inter");
+
 body {
-	background: black;
+	background: linear-gradient(180deg, rgb(0, 0, 128), rgb(64, 0, 64)) fixed;
 	color: white;
+	font-family: inter, sans-serif;
+}
+
+a {
+	color: white;
+	text-decoration-color: rgb(192, 128, 255);
+}
+
+/* Forms & Buttons */
+button, input, select, textarea {
+	font-family: inherit;
+	border-radius: 5px;
+	padding: 3px;
+}
+
+input, select, textarea {
+	background: rgba(192, 192, 192, 0.1);
+	border: 1px solid rgb(192, 192, 192);
+	color: white;
+}
+
+button {
+	border: none;
+	cursor: pointer;
+}
+button:disabled {
+	cursor: initial;
+}
+
+option {
+	background: black;
+}
+
+input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+}
+
+/* Paginators */
+.paginator {
+	text-align: center;
+}
+.paginator button {
+	border-radius: 50%;
+	width: 25px;
+	height: 25px;
+}
+
+/* Link Lists */
+.link-list {
+	list-style-type: none;
+	padding: 0;
+}
+.link-list li {
+	background: rgba(192, 192, 192, 0.1);
+	border: 1px solid rgb(192, 192, 192);
+	border-radius: 4px;
+	margin: 5px 0;
+	overflow: hidden;
+	padding: 5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }

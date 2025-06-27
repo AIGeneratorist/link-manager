@@ -29,7 +29,7 @@ export default async function LinkSearch({params, searchParams}) {
 			<h1>Search: {parsedQuery}</h1>
 			<SearchBox query={parsedQuery} />
 
-			<ul>
+			<ul className="link-list">
 				{links.map(link => (
 					<li key={link.linkId}>
 						<Link href={`/link/${link.linkId}`}>{link.url}</Link>

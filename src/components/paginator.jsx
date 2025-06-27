@@ -16,7 +16,7 @@ export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
 	}
 
 	return (
-		<div>
+		<div className="paginator">
 			<button disabled={!hasPreviousPage} onClick={() => handlePageChange(1)}>
 				&lt;&lt;
 			</button>
@@ -35,12 +35,13 @@ export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
 				&gt;&gt;
 			</button>
 
-			{" "}
-			{
-				totalPages > 0 && page <= totalPages ?
-				`(Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, count)} of ${count})` :
-				`(${count} results)`
-			}
+			<div>
+				{
+					totalPages > 0 && page <= totalPages ?
+					`(Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, count)} of ${count})` :
+					`(${count} results)`
+				}
+			</div>
 		</div>
 	);
 }
