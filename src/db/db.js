@@ -57,4 +57,41 @@ export const Links = sequelize.define("links", {
 	}
 });
 
+export const Tags = sequelize.define("tags", {
+	tagId: {
+		type: Sequelize.INTEGER,
+		primaryKey: true,
+		autoIncrement: true,
+		field: "tag_id"
+	},
+	// Names are case-sensitive
+	name: {
+		type: Sequelize.STRING,
+		allowNull: false,
+		unique: true
+	},
+	slug: {
+		type: Sequelize.STRING,
+		allowNull: false,
+		unique: true,
+		validate: {is: /^[0-9a-z]+(?:-[0-9a-z]+)*$/}
+	}
+});
+
+export const LinksTags = sequelize.define("links_tags", {
+	linkId: {
+		type: Sequelize.INTEGER,
+		primaryKey: true,
+		field: "link_id"
+	},
+	tagId: {
+		type: Sequelize.INTEGER,
+		primaryKey: true,
+		field: "tag_id"
+	}
+});
+
+Links.belongsToMany(Tags, {through: LinksTags, foreignKey: "linkId"});
+Tags.belongsToMany(Links, {through: LinksTags, foreignKey: "tagId"});
+
 await sequelize.sync();
