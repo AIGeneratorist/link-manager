@@ -1,4 +1,4 @@
-import {Links} from "@/db/db.js";
+import {Links, Tags} from "@/db/db.js";
 import {errorToResponse} from "@/utils/utils.js";
 
 export const GET = async (req, {params}) => {
@@ -9,7 +9,7 @@ export const GET = async (req, {params}) => {
 	}
 
 	try {
-		const link = await Links.findByPk(parsedId);
+		const link = await Links.findByPk(parsedId, {include: Tags});
 		if (!link) {
 			return Response.json({error: "Link not found"}, {status: 404});
 		}

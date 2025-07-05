@@ -1,5 +1,5 @@
 import Sequelize from "sequelize";
-import {Links} from "@/db/db.js";
+import {Links, Tags} from "@/db/db.js";
 import {errorToResponse, parseQueryParams} from "@/utils/utils.js";
 
 function parseSearchQuery(query, model) {
@@ -55,17 +55,23 @@ export const GET = async (req, {params}) => {
 		return Response.json(parseRes, {status: 400});
 	}
 
+	const whereOptions = {
+		...filters,
+		url: {
+			[Sequelize.Op.iLike]: `%${defaultFilterWords.join("_")}%`
+		}
+	};
+
 	try {
-		const {rows, count} = await Links.findAndCountAll({
-			...parseRes.data,
-			where: {
-				...filters,
-				url: {
-					[Sequelize.Op.iLike]: `%${defaultFilterWords.join("_")}%`
-				}
-			}
-		});
-		return Response.json({results: rows, count});
+		const [results, count] = await Promise.all([
+			Links.findAll({
+				...parseRes.data,
+				where: whereOptions,
+				include: Tags
+			}),
+			Links.count({where: whereOptions})
+		]);
+		return Response.json({results, count});
 	} catch (err) {
 		return errorToResponse(err);
 	}

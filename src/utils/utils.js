@@ -71,3 +71,7 @@ export function errorToResponse(err) {
 	}
 	return Response.json({error: `Server error: ${err}`}, {status: 500});
 }
+
+export function convertToSlug(name) {
+	return name.toLowerCase().replace(/[^0-9a-z]+/g, "-").replace(/^-|-$/g, "");
+}
