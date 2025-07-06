@@ -7,6 +7,11 @@ export default function LinkListItem({link}) {
 		`${link.comments.slice(0, 50)}...` :
 		link.comments;
 
+	const visibleTags = link.tags.slice(0, 3).map(tag => tag.name).join(", ");
+	const tagStr = link.tags.length > 3 ?
+		`${visibleTags} & ${link.tags.length - 3} more` :
+		visibleTags;
+
 	return (
 		<li className="link-list-item">
 			<div className="link-url">
@@ -21,6 +26,7 @@ export default function LinkListItem({link}) {
 				{link.priority && <li>Priority: {priorities[link.priority]}</li>}
 				{link.favorited && <li>Favorited</li>}
 				{link.comments && <li>Comments: {commentStr}</li>}
+				{link.tags.length > 0 && <li>Tags: {tagStr}</li>}
 			</ul>
 		</li>
 	);

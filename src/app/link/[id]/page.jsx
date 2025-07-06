@@ -29,6 +29,7 @@ export default async function LinkView({params}) {
 			<p>Priority: {priorities[link.priority] || <i>No priority</i>}</p>
 			<p>Favorite: {link.favorited ? "Yes" : "No"}</p>
 			<p>Comments: {link.comments || <i>No comments</i>}</p>
+			<p>Tags: {link.tags.length > 0 ? link.tags.map(tag => tag.name).join(", ") : <i>No tags</i>}</p>
 
 			<h2>Manage Link</h2>
 			<LinkDeleteContainer linkId={link.linkId} />

@@ -21,6 +21,21 @@ export default function LinkAddForm() {
 		favorited: false,
 		comments: ""
 	});
+	const [tags, setTags] = useState([]);
+	const [tagInput, setTagInput] = useState("");
+	const [nextTagId, setNextTagId] = useState(0);
+
+	async function handleTagAdd() {
+		if (tagInput.length == 0) return;
+
+		setTags([...tags, {id: nextTagId, name: tagInput}]);
+		setTagInput("");
+		setNextTagId(nextTagId + 1);
+	}
+
+	async function handleTagRemove(tagId) {
+		setTags(tags.filter(tag => tag.id != tagId));
+	}
 
 	async function handleSubmit(ev) {
 		ev.preventDefault();
@@ -38,7 +53,8 @@ export default function LinkAddForm() {
 				type: inputData.type || null,
 				foundAt: inputData.foundAt || null,
 				readAt: inputData.readAt || null,
-				comments: inputData.comments || null
+				comments: inputData.comments || null,
+				tags: tags.map(tag => tag.name)
 			})
 		});
 
@@ -58,10 +74,21 @@ export default function LinkAddForm() {
 			favorited: false,
 			comments: ""
 		});
+		setTags([]);
 	}
 
+	const tagElems = tags.map(tag => {
+		return (
+			<span className="link-add-form-tag" key={tag.id}>
+				{tag.name}
+				{" "}
+				<button onClick={() => handleTagRemove(tag.id)}>&times;</button>
+			</span>
+		);
+	});
+
 	return (
-		<form onSubmit={handleSubmit}>
+		<form id="link-add-form" onSubmit={handleSubmit}>
 			<label htmlFor="input-url">URL:</label>{" "}
 			<input
 				type="text"
@@ -155,6 +182,16 @@ export default function LinkAddForm() {
 				id="ta-comments"
 				onChange={ev => setInputData({...inputData, comments: ev.target.value})}
 			></textarea><br />
+
+			Tags:
+			<div>{tagElems}</div>
+			<input
+				type="text"
+				name="tag"
+				value={tagInput}
+				onChange={ev => setTagInput(ev.target.value)}
+			/>
+			<button type="button" onClick={handleTagAdd}>Add Tag</button><br />
 
 			<button type="submit">Add</button>
 		</form>

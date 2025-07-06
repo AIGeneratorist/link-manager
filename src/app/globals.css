@@ -80,3 +80,13 @@ input[type="checkbox"] {
 	margin: 5px 5px 0 0;
 	padding: 5px;
 }
+
+/* Link Add Form */
+#link-add-form .link-add-form-tag {
+	background: rgba(192, 192, 192, 0.1);
+	border: 1px solid rgb(192, 192, 192);
+	border-radius: 4px;
+	display: inline-block;
+	margin: 5px 5px 0 0;
+	padding: 5px;
+}
