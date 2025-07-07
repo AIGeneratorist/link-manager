@@ -3,6 +3,13 @@ import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import LinkListItem from "../../link-list-item.jsx";
 
+const sorts = [
+	{name: "URL (A-Z)", value: "urlAsc"},
+	{name: "URL (Z-A)", value: "urlDesc"},
+	{name: "Newest", value: "createdAtDesc"},
+	{name: "Oldest", value: "createdAtAsc"}
+];
+
 async function searchLinks(query, {sort = "createdAtDesc", limit = 25}) {
 	const res = await fetch(`http://localhost:3000/api/links/search/${encodeURIComponent(query)}` +
 		`?sort=${sort}&limit=${limit}`);
@@ -37,7 +44,7 @@ export default async function LinkSearch({params, searchParams}) {
 			<Paginator count={count} limit={parsedLimit} prefix={prefix} />
 
 			<h2>View Options</h2>
-			<ViewOptions sort={sort} limit={parsedLimit} prefix={prefix} />
+			<ViewOptions sorts={sorts} sort={sort} limit={parsedLimit} prefix={prefix} />
 		</>
 	);
 }

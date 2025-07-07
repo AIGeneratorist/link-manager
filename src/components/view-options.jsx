@@ -5,6 +5,7 @@ import {useState} from "react";
 import {getViewURL} from "@/utils/client-utils.js";
 
 export default function ViewOptions({
+	sorts,
 	sort: rawSort = "createdAtDesc",
 	limit: rawLimit = 25,
 	prefix = "/"
@@ -36,6 +37,10 @@ export default function ViewOptions({
 		);
 	}
 
+	const sortElems = sorts.map(sort => (
+		<option value={sort.value} key={sort.value}>{sort.name}</option>
+	));
+
 	return (
 		<form>
 			<label htmlFor="sel-sort">Sort:</label>{" "}
@@ -45,10 +50,7 @@ export default function ViewOptions({
 				id="sel-sort"
 				onChange={ev => handleSortChange(ev.target.value)}
 			>
-				<option value="urlAsc">URL (A-Z)</option>
-				<option value="urlDesc">URL (Z-A)</option>
-				<option value="createdAtDesc">Newest</option>
-				<option value="createdAtAsc">Oldest</option>
+				{sortElems}
 			</select><br />
 
 			<label htmlFor="sel-limit">Limit:</label>{" "}

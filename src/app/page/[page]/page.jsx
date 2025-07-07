@@ -4,6 +4,13 @@ import ViewOptions from "@/components/view-options.jsx";
 import LinkAddForm from "../../link-add-form.jsx";
 import LinkListItem from "../../link-list-item.jsx";
 
+const sorts = [
+	{name: "URL (A-Z)", value: "urlAsc"},
+	{name: "URL (Z-A)", value: "urlDesc"},
+	{name: "Newest", value: "createdAtDesc"},
+	{name: "Oldest", value: "createdAtAsc"}
+];
+
 async function getLinks(page, {sort = "createdAtDesc", limit = 25}) {
 	const res = await fetch(`http://localhost:3000/api/links?page=${page}&sort=${sort}&limit=${limit}`);
 	if (!res.ok) {
@@ -36,7 +43,7 @@ export default async function LinksPageView({params, searchParams}) {
 			<Paginator page={parsedPage} count={count} limit={parsedLimit} prefix="/" />
 
 			<h2>View Options</h2>
-			<ViewOptions sort={sort} limit={parsedLimit} prefix="/" />
+			<ViewOptions sorts={sorts} sort={sort} limit={parsedLimit} prefix="/" />
 
 			<h2>Add New Link</h2>
 			<LinkAddForm />
