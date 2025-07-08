@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
@@ -34,6 +35,8 @@ export default async function LinksPageView({params, searchParams}) {
 		<>
 			<h1>Link Manager</h1>
 			<SearchBox />
+
+			<p>You can view tags <Link href="/tags">here</Link>.</p>
 
 			<ul className="link-list">
 				{links.map(link => (
