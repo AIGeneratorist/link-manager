@@ -24,8 +24,8 @@ export default async function LinkView({params}) {
 			<p>Folder: {link.folder || <i>No folder</i>}</p>
 			<p>Category: {link.category || <i>No category</i>}</p>
 			<p>Type: {link.type || <i>No type</i>}</p>
-			<p>Found Date: {link.foundAt || <i>No found date</i>}</p>
-			<p>Read Date: {link.readAt || <i>No read date</i>}</p>
+			<p>Found Date: {link.foundAt ? new Date(link.foundAt).toString() : <i>No found date</i>}</p>
+			<p>Read Date: {link.readAt ? new Date(link.readAt).toString() : <i>No read date</i>}</p>
 			<p>Priority: {priorities[link.priority] || <i>No priority</i>}</p>
 			<p>Favorite: {link.favorited ? "Yes" : "No"}</p>
 			<p>Comments: {link.comments || <i>No comments</i>}</p>

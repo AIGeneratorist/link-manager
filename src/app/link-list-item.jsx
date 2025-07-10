@@ -22,7 +22,8 @@ export default function LinkListItem({link}) {
 				{link.folder && <li>Folder: {link.folder}</li>}
 				{link.category && <li>Category: {link.category}</li>}
 				{link.type && <li>Type: {link.type}</li>}
-				{link.readAt && <li>Read</li>}
+				{link.foundAt && <li>Found: {new Date(link.foundAt).toLocaleDateString()}</li>}
+				{link.readAt && <li>Read: {new Date(link.readAt).toLocaleDateString()}</li>}
 				{link.priority && <li>Priority: {priorities[link.priority]}</li>}
 				{link.favorited && <li>Favorited</li>}
 				{link.comments && <li>Comments: {commentStr}</li>}

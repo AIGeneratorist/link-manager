@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
 	LOW: 1,
@@ -138,21 +139,37 @@ export default function LinkAddForm() {
 
 			<label htmlFor="input-found-at">Found Date:</label>{" "}
 			<input
-				type="date"
+				type="datetime-local"
 				name="foundAt"
-				value={inputData.foundAt}
+				value={inputData.foundAt && getDateInputValue(inputData.foundAt)}
+				step="1"
 				id="input-found-at"
 				onChange={ev => setInputData({...inputData, foundAt: ev.target.value})}
-			/><br />
+			/>
+			<button
+				type="button"
+				onClick={() => setInputData({...inputData, foundAt: new Date().toISOString()})}
+			>
+				Now
+			</button>
+			<br />
 
 			<label htmlFor="input-read-at">Read Date:</label>{" "}
 			<input
-				type="date"
+				type="datetime-local"
 				name="readAt"
-				value={inputData.readAt}
+				value={inputData.readAt && getDateInputValue(inputData.readAt)}
+				step="1"
 				id="input-read-at"
 				onChange={ev => setInputData({...inputData, readAt: ev.target.value})}
-			/><br />
+			/>
+			<button
+				type="button"
+				onClick={() => setInputData({...inputData, readAt: new Date().toISOString()})}
+			>
+				Now
+			</button>
+			<br />
 
 			<label htmlFor="sel-priority">Priority:</label>{" "}
 			<select
