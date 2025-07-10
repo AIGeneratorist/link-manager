@@ -1,4 +1,5 @@
 import LinkDeleteContainer from "./link-delete-container.jsx";
+import LinkEditContainer from "./link-edit-container.jsx";
 
 const priorities = [null, "Low", "Medium", "High"];
 
@@ -32,6 +33,7 @@ export default async function LinkView({params}) {
 			<p>Tags: {link.tags.length > 0 ? link.tags.map(tag => tag.name).join(", ") : <i>No tags</i>}</p>
 
 			<h2>Manage Link</h2>
+			<LinkEditContainer link={link} /><br />
 			<LinkDeleteContainer linkId={link.linkId} />
 		</>
 	);
