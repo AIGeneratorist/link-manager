@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import LinkListItem from "../../../../link-list-item.jsx";
@@ -33,6 +34,8 @@ export default async function TagPageView({params, searchParams}) {
 
 	return (
 		<>
+			<div><Link href="/tags">&larr; Back</Link></div>
+
 			<h1>Tag: {tag.name}</h1>
 
 			<p>ID: {tag.tagId}</p>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LinkDeleteContainer from "./link-delete-container.jsx";
 import LinkEditContainer from "./link-edit-container.jsx";
 
@@ -16,6 +17,8 @@ export default async function LinkView({params}) {
 	const link = await getLink(id);
 	return (
 		<>
+			<div><Link href="/">&larr; Back</Link></div>
+
 			<h1>View Link</h1>
 
 			<p><a href={link.url} target="_blank">{link.url}</a></p>

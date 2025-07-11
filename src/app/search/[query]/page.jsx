@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
@@ -33,6 +34,8 @@ export default async function LinkSearch({params, searchParams}) {
 
 	return (
 		<>
+			<div><Link href="/">&larr; Back</Link></div>
+
 			<h1>Search: {parsedQuery}</h1>
 			<SearchBox query={parsedQuery} />
 
