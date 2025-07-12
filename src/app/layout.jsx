@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
 	title: "Link Manager",
-	description: "A simple link manager"
+	description: "A full-stack application that stores and manages links from the web"
 };
 
 export default function RootLayout({children}) {
