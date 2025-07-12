@@ -38,8 +38,8 @@ export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
 			<div>
 				{
 					totalPages > 0 && page <= totalPages ?
-					`(Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, count)} of ${count})` :
-					`(${count} results)`
+						`(Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, count)} of ${count})` :
+						`(${count} results)`
 				}
 			</div>
 		</div>

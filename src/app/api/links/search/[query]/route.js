@@ -10,7 +10,7 @@ function parseSearchQuery(query, model) {
 
 	const queryRegex = /(\w+):(?:"(.+?)"|(\S+))|(\S+)/g;
 	let match;
-	while (match = queryRegex.exec(query)) {
+	while (match = queryRegex.exec(query)) { // eslint-disable-line no-cond-assign
 		const operator = match[1];
 		if (operator) {
 			const foundAttribute = attributes[operator];
