@@ -1,4 +1,4 @@
-import {DatabaseError, UniqueConstraintError, ValidationError} from "sequelize";
+import Sequelize, {DatabaseError, UniqueConstraintError, ValidationError} from "sequelize";
 
 export function parseQueryParams(req, model) {
 	const rawPage = req.nextUrl.searchParams.get("page");
@@ -54,6 +54,47 @@ export function parseQueryParams(req, model) {
 			order: [[sortField, sortOrder]]
 		}
 	};
+}
+
+export function parseSearchQuery(query, model) {
+	const attributes = model.getAttributes();
+
+	const filters = {};
+	const defaultFilterWords = [];
+
+	const queryRegex = /(\w+):(?:"(.+?)"|(\S+))|(\S+)/g;
+	let match;
+	while (match = queryRegex.exec(query)) { // eslint-disable-line no-cond-assign
+		const operator = match[1];
+		if (operator) {
+			const foundAttribute = attributes[operator];
+			if (foundAttribute) {
+				if (match[3] == "null") {
+					filters[operator] = {[Sequelize.Op.is]: null};
+				} else {
+					const keywords = match[2] || match[3];
+					if (foundAttribute.type instanceof Sequelize.BOOLEAN) {
+						filters[operator] = !(["0", "false", "no"].includes(keywords.toLowerCase()));
+					} else if (foundAttribute.type instanceof Sequelize.DATE) {
+						filters[operator] = new Date(keywords);
+					} else if (foundAttribute.type instanceof Sequelize.INTEGER) {
+						filters[operator] = parseInt(keywords);
+					} else if (
+						foundAttribute.type instanceof Sequelize.STRING ||
+						foundAttribute.type instanceof Sequelize.TEXT
+					) {
+						filters[operator] = {
+							[Sequelize.Op.iLike]: `%${keywords.replace(/([%_])/g, "\\$1")}%`
+						};
+					}
+				}
+			}
+		} else {
+			defaultFilterWords.push(match[4].replace(/([%_])/g, "\\$1"));
+		}
+	}
+
+	return {filters, defaultFilterWords};
 }
 
 export function errorToResponse(err) {
