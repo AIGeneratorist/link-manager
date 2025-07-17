@@ -2,14 +2,15 @@
 
 import {useRouter} from "next/navigation";
 import {useState} from "react";
+import {deleteLink} from "@/db/links.js";
 
 export default function LinkDeleteContainer({linkId}) {
 	const [isOpen, setOpen] = useState(false);
 	const router = useRouter();
 
 	async function handleDelete() {
-		const res = await fetch(`http://localhost:3000/api/links/${linkId}`, {method: "DELETE"});
-		if (!res.ok) {
+		const dbRes = await deleteLink(linkId);
+		if (dbRes.error) {
 			throw new Error("Failed to delete link");
 		}
 

@@ -1,20 +1,21 @@
 import Link from "next/link";
+import {getLink} from "@/db/links.js";
 import LinkDeleteContainer from "./link-delete-container.jsx";
 import LinkEditContainer from "./link-edit-container.jsx";
 
 const priorities = [null, "Low", "Medium", "High"];
 
-async function getLink(id) {
-	const res = await fetch(`http://localhost:3000/api/links/${id}`);
-	if (!res.ok) {
-		throw new Error("Failed to fetch link");
-	}
-	return res.json();
-}
-
 export default async function LinkView({params}) {
 	const {id} = await params;
-	const link = await getLink(id);
+
+	const dbRes = await getLink(id);
+	if (dbRes.error) {
+		throw new Error("Failed to fetch link");
+	}
+
+	// The DB object cannot be sent directly to the client, so transforming is required
+	const link = dbRes.data.toJSON();
+
 	return (
 		<>
 			<div><Link href="/">&larr; Back</Link></div>

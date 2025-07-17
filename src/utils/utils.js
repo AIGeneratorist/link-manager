@@ -1,9 +1,8 @@
 import Sequelize, {DatabaseError, UniqueConstraintError, ValidationError} from "sequelize";
 
-export function parseQueryParams(req, model) {
-	const rawPage = req.nextUrl.searchParams.get("page");
+export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}, model) {
 	let page;
-	if (rawPage) {
+	if (rawPage != undefined) {
 		page = parseInt(rawPage);
 		if (isNaN(page) || page < 1) {
 			return {error: "Invalid page"};
@@ -12,9 +11,8 @@ export function parseQueryParams(req, model) {
 		page = 1;
 	}
 
-	const rawLimit = req.nextUrl.searchParams.get("limit");
 	let limit;
-	if (rawLimit) {
+	if (rawLimit != undefined) {
 		limit = parseInt(rawLimit);
 		if (isNaN(limit) || limit < 1) {
 			return {error: "Invalid limit"};
@@ -23,7 +21,6 @@ export function parseQueryParams(req, model) {
 		limit = 25;
 	}
 
-	const rawSort = req.nextUrl.searchParams.get("sort");
 	let sortField;
 	let sortOrder;
 	if (rawSort) {
@@ -97,20 +94,30 @@ export function parseSearchQuery(query, model) {
 	return {filters, defaultFilterWords};
 }
 
-export function errorToResponse(err) {
+export function errorToDbResult(err) {
 	if (err instanceof UniqueConstraintError) {
-		return Response.json(
-			{error: `Unique constraint error: ${err.errors[0].message}`},
-			{status: 400}
-		);
+		return {
+			error: `Unique constraint error: ${err.errors[0].message}`,
+			status: 400
+		};
 	}
 	if (err instanceof DatabaseError && err.message.startsWith("invalid input syntax")) {
-		return Response.json({error: `Invalid field value: ${err}`}, {status: 400});
+		return {error: `Invalid field value: ${err}`, status: 400};
 	}
 	if (err instanceof ValidationError) {
-		return Response.json({error: `Invalid field value(s):\n${err.message}`}, {status: 400});
+		return {error: `Invalid field value(s):\n${err.message}`, status: 400};
 	}
-	return Response.json({error: `Server error: ${err}`}, {status: 500});
+	return {error: `Server error: ${err}`, status: 500};
+}
+
+export function dbResultToResponse(dbRes) {
+	if (dbRes.data) {
+		return Response.json(dbRes.data);
+	}
+	if (dbRes.error) {
+		return Response.json({error: dbRes.error}, {status: dbRes.status});
+	}
+	return new Response();
 }
 
 export function convertToSlug(name) {

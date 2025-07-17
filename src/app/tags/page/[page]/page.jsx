@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import ViewOptions from "@/components/view-options.jsx";
+import {getTags} from "@/db/tags.js";
 import TagListItem from "../../tag-list-item.jsx";
 
 const sorts = [
@@ -10,14 +11,6 @@ const sorts = [
 	{name: "Oldest", value: "createdAtAsc"}
 ];
 
-async function getTags(page, {sort = "createdAtDesc", limit = 25}) {
-	const res = await fetch(`http://localhost:3000/api/links/tags?page=${page}&sort=${sort}&limit=${limit}`);
-	if (!res.ok) {
-		throw new Error("Failed to fetch tags");
-	}
-	return res.json();
-}
-
 export default async function TagsPageView({params, searchParams}) {
 	const {page} = await params;
 	const {sort, limit} = await searchParams;
@@ -25,9 +18,13 @@ export default async function TagsPageView({params, searchParams}) {
 	const parsedPage = parseInt(page);
 	const parsedLimit = limit && parseInt(limit);
 
-	const res = await getTags(parsedPage, {sort, limit: parsedLimit});
-	const tags = res.results;
-	const count = res.count;
+	const dbRes = await getTags({page: parsedPage, sort, limit: parsedLimit});
+	if (dbRes.error) {
+		throw new Error("Failed to fetch tags");
+	}
+
+	const tags = dbRes.data.results;
+	const count = dbRes.data.count;
 
 	return (
 		<>

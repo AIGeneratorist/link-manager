@@ -1,16 +1,11 @@
-import {Tags} from "@/db/db.js";
-import {errorToResponse, parseQueryParams} from "@/utils/utils.js";
+import {getTags} from "@/db/tags.js";
+import {dbResultToResponse} from "@/utils/utils.js";
 
 export const GET = async req => {
-	const parseRes = parseQueryParams(req, Tags);
-	if (parseRes.error) {
-		return Response.json(parseRes, {status: 400});
-	}
-
-	try {
-		const {rows, count} = await Tags.findAndCountAll(parseRes.data);
-		return Response.json({results: rows, count});
-	} catch (err) {
-		return errorToResponse(err);
-	}
+	const dbRes = await getTags({
+		page: req.nextUrl.searchParams.get("page"),
+		limit: req.nextUrl.searchParams.get("limit"),
+		sort: req.nextUrl.searchParams.get("sort")
+	});
+	return dbResultToResponse(dbRes);
 };

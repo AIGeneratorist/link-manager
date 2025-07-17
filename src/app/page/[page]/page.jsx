@@ -2,6 +2,7 @@ import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
+import {getLinks} from "@/db/links.js";
 import LinkAddForm from "../../link-add-form.jsx";
 import LinkListItem from "../../link-list-item.jsx";
 
@@ -12,14 +13,6 @@ const sorts = [
 	{name: "Oldest", value: "createdAtAsc"}
 ];
 
-async function getLinks(page, {sort = "createdAtDesc", limit = 25}) {
-	const res = await fetch(`http://localhost:3000/api/links?page=${page}&sort=${sort}&limit=${limit}`);
-	if (!res.ok) {
-		throw new Error("Failed to fetch links");
-	}
-	return res.json();
-}
-
 export default async function LinksPageView({params, searchParams}) {
 	const {page} = await params;
 	const {sort, limit} = await searchParams;
@@ -27,9 +20,13 @@ export default async function LinksPageView({params, searchParams}) {
 	const parsedPage = parseInt(page);
 	const parsedLimit = limit && parseInt(limit);
 
-	const res = await getLinks(parsedPage, {sort, limit: parsedLimit});
-	const links = res.results;
-	const count = res.count;
+	const dbRes = await getLinks({page: parsedPage, sort, limit: parsedLimit});
+	if (dbRes.error) {
+		throw new Error("Failed to fetch links");
+	}
+
+	const links = dbRes.data.results;
+	const count = dbRes.data.count;
 
 	return (
 		<>

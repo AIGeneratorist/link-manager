@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {updateLink} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
@@ -26,24 +27,18 @@ export default function LinkEditForm({link}) {
 	async function handleSubmit(ev) {
 		ev.preventDefault();
 
-		const res = await fetch(`http://localhost:3000/api/links/${link.linkId}`, {
-			method: "PATCH",
-			headers: {
-				"Content-Type": "application/json"
-			},
-			body: JSON.stringify({
-				...inputData,
-				title: inputData.title || null,
-				folder: inputData.folder || null,
-				category: inputData.category || null,
-				type: inputData.type || null,
-				foundAt: inputData.foundAt || null,
-				readAt: inputData.readAt || null,
-				comments: inputData.comments || null
-			})
+		const dbRes = await updateLink(link.linkId, {
+			...inputData,
+			title: inputData.title || null,
+			folder: inputData.folder || null,
+			category: inputData.category || null,
+			type: inputData.type || null,
+			foundAt: inputData.foundAt || null,
+			readAt: inputData.readAt || null,
+			comments: inputData.comments || null
 		});
 
-		if (!res.ok) {
+		if (dbRes.error) {
 			throw new Error("Failed to edit link");
 		}
 	}

@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {addLinkFromClient} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
@@ -41,25 +42,19 @@ export default function LinkAddForm() {
 	async function handleSubmit(ev) {
 		ev.preventDefault();
 
-		const res = await fetch("http://localhost:3000/api/links", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json"
-			},
-			body: JSON.stringify({
-				...inputData,
-				title: inputData.title || null,
-				folder: inputData.folder || null,
-				category: inputData.category || null,
-				type: inputData.type || null,
-				foundAt: inputData.foundAt || null,
-				readAt: inputData.readAt || null,
-				comments: inputData.comments || null,
-				tags: tags.map(tag => tag.name)
-			})
+		const dbRes = await addLinkFromClient({
+			...inputData,
+			title: inputData.title || null,
+			folder: inputData.folder || null,
+			category: inputData.category || null,
+			type: inputData.type || null,
+			foundAt: inputData.foundAt || null,
+			readAt: inputData.readAt || null,
+			comments: inputData.comments || null,
+			tags: tags.map(tag => tag.name)
 		});
 
-		if (!res.ok) {
+		if (dbRes.error) {
 			throw new Error("Failed to add link");
 		}
 

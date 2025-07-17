@@ -2,6 +2,7 @@ import Link from "next/link";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
+import {searchLinks} from "@/db/links.js";
 import LinkListItem from "../../../../link-list-item.jsx";
 
 const sorts = [
@@ -10,15 +11,6 @@ const sorts = [
 	{name: "Newest", value: "createdAtDesc"},
 	{name: "Oldest", value: "createdAtAsc"}
 ];
-
-async function searchLinks(query, page, {sort = "createdAtDesc", limit = 25}) {
-	const res = await fetch(`http://localhost:3000/api/links/search/${encodeURIComponent(query)}` +
-		`?page=${page}&sort=${sort}&limit=${limit}`);
-	if (!res.ok) {
-		throw new Error("Failed to search links");
-	}
-	return res.json();
-}
 
 export default async function LinkSearchPageView({params, searchParams}) {
 	const {query, page} = await params;
@@ -29,9 +21,13 @@ export default async function LinkSearchPageView({params, searchParams}) {
 	const parsedLimit = limit && parseInt(limit);
 	const prefix = `/search/${query}`;
 
-	const res = await searchLinks(parsedQuery, parsedPage, {sort, limit: parsedLimit});
-	const links = res.results;
-	const count = res.count;
+	const dbRes = await searchLinks(parsedQuery, {page: parsedPage, sort, limit: parsedLimit});
+	if (dbRes.error) {
+		throw new Error("Failed to search links");
+	}
+
+	const links = dbRes.data.results;
+	const count = dbRes.data.count;
 
 	return (
 		<>
