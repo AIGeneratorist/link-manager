@@ -8,7 +8,9 @@ const sorts = [
 	{name: "Name (A-Z)", value: "nameAsc"},
 	{name: "Name (Z-A)", value: "nameDesc"},
 	{name: "Newest", value: "createdAtDesc"},
-	{name: "Oldest", value: "createdAtAsc"}
+	{name: "Oldest", value: "createdAtAsc"},
+	{name: "Slug (A-Z)", value: "slugAsc"},
+	{name: "Slug (Z-A)", value: "slugDesc"}
 ];
 
 export default async function TagsPageView({params, searchParams}) {

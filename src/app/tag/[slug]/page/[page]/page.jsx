@@ -8,7 +8,21 @@ const sorts = [
 	{name: "URL (A-Z)", value: "urlAsc"},
 	{name: "URL (Z-A)", value: "urlDesc"},
 	{name: "Newest", value: "createdAtDesc"},
-	{name: "Oldest", value: "createdAtAsc"}
+	{name: "Oldest", value: "createdAtAsc"},
+	{name: "Title (A-Z)", value: "titleAsc"},
+	{name: "Title (Z-A)", value: "titleDesc"},
+	{name: "Folder (A-Z)", value: "folderAsc"},
+	{name: "Folder (Z-A)", value: "folderDesc"},
+	{name: "Category (A-Z)", value: "categoryAsc"},
+	{name: "Category (Z-A)", value: "categoryDesc"},
+	{name: "Type (A-Z)", value: "typeAsc"},
+	{name: "Type (Z-A)", value: "typeDesc"},
+	{name: "Found Date (Latest)", value: "foundAtDesc"},
+	{name: "Found Date (Earliest)", value: "foundAtAsc"},
+	{name: "Read Date (Latest)", value: "readAtDesc"},
+	{name: "Read Date (Earliest)", value: "readAtAsc"},
+	{name: "Priority (Highest)", value: "priorityDesc"},
+	{name: "Priority (Lowest)", value: "priorityAsc"}
 ];
 
 export default async function TagPageView({params, searchParams}) {
