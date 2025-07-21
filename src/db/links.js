@@ -108,17 +108,47 @@ export async function updateLink(id, data) {
 	}
 
 	try {
-		const tempLink = Links.build(data);
-		if (!tempLink.changed()) {
-			return {error: "Invalid field name(s)", status: 400};
-		}
-		tempLink.set("url", "https://example.com");
-		await tempLink.validate();
-
-		const [updatedCount] = await Links.update(data, {where: {linkId: parsedId}});
-		if (updatedCount == 0) {
+		const link = await Links.findByPk(parsedId, {include: Tags});
+		if (!link) {
 			return {error: "Link not found", status: 404};
 		}
+
+		for (const key in data) {
+			if (key != "tags") {
+				link[key] = data[key];
+			}
+		}
+
+		if (data.tags) {
+			const tagRes = await getOrAddTags(data.tags);
+			if (tagRes.error) {
+				return tagRes;
+			}
+			const tags = tagRes.data;
+
+			const tagsToAdd = tags.filter(tag => {
+				return !link.tags.some(existingTag => existingTag.tagId == tag.tagId);
+			});
+			const tagsToRemove = link.tags.filter(existingTag => {
+				return !tags.some(tag => tag.tagId == existingTag.tagId);
+			});
+
+			await LinksTags.bulkCreate(
+				tagsToAdd.map(tag => {
+					return {linkId: parsedId, tagId: tag.tagId};
+				})
+			);
+			await LinksTags.destroy({
+				where: {
+					linkId: parsedId,
+					tagId: {[Op.in]: tagsToRemove.map(tag => tag.tagId)}
+				}
+			});
+		} else if (!link.changed()) {
+			return {error: "No changes detected or invalid field name(s)", status: 400};
+		}
+
+		await link.save();
 
 		return {error: null};
 	} catch (err) {
