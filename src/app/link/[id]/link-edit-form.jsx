@@ -23,6 +23,25 @@ export default function LinkEditForm({link}) {
 		favorited: link.favorited || false,
 		comments: link.comments || ""
 	});
+	const [tags, setTags] = useState(
+		link.tags.map((tag, i) => {
+			return {id: i, name: tag.name};
+		})
+	);
+	const [tagInput, setTagInput] = useState("");
+	const [nextTagId, setNextTagId] = useState(link.tags.length);
+
+	async function handleTagAdd() {
+		if (tagInput.length == 0) return;
+
+		setTags([...tags, {id: nextTagId, name: tagInput}]);
+		setTagInput("");
+		setNextTagId(nextTagId + 1);
+	}
+
+	async function handleTagRemove(tagId) {
+		setTags(tags.filter(tag => tag.id != tagId));
+	}
 
 	async function handleSubmit(ev) {
 		ev.preventDefault();
@@ -35,7 +54,8 @@ export default function LinkEditForm({link}) {
 			type: inputData.type || null,
 			foundAt: inputData.foundAt || null,
 			readAt: inputData.readAt || null,
-			comments: inputData.comments || null
+			comments: inputData.comments || null,
+			tags: tags.map(tag => tag.name)
 		});
 
 		if (dbRes.error) {
@@ -43,8 +63,18 @@ export default function LinkEditForm({link}) {
 		}
 	}
 
+	const tagElems = tags.map(tag => {
+		return (
+			<span className="link-edit-form-tag" key={tag.id}>
+				{tag.name}
+				{" "}
+				<button onClick={() => handleTagRemove(tag.id)}>&times;</button>
+			</span>
+		);
+	});
+
 	return (
-		<form onSubmit={handleSubmit}>
+		<form id="link-edit-form" onSubmit={handleSubmit}>
 			<label htmlFor="input-url">URL:</label>{" "}
 			<input
 				type="text"
@@ -154,6 +184,16 @@ export default function LinkEditForm({link}) {
 				id="ta-comments"
 				onChange={ev => setInputData({...inputData, comments: ev.target.value})}
 			></textarea><br />
+
+			Tags:
+			<div>{tagElems}</div>
+			<input
+				type="text"
+				name="tag"
+				value={tagInput}
+				onChange={ev => setTagInput(ev.target.value)}
+			/>
+			<button type="button" onClick={handleTagAdd}>Add Tag</button><br />
 
 			<button type="submit">Save</button>
 		</form>
