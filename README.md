@@ -20,8 +20,15 @@ A full-stack application in Next.js and PostgreSQL that stores and manages links
 }
 ```
 
+6. Apply database migrations by running `npx sequelize db:migrate`
+
 ## Usage
 
 1. Navigate to the repository's root directory
 2. Start the Next.js development server by running `npm run dev`
 3. Go to `http://localhost:3000`
+
+## Updating
+
+1. Get the latest changes by running `git pull`
+2. Apply new database migrations by running `npx sequelize db:migrate`
