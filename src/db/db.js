@@ -93,5 +93,3 @@ export const LinksTags = sequelize.define("links_tags", {
 
 Links.belongsToMany(Tags, {through: LinksTags, foreignKey: "linkId"});
 Tags.belongsToMany(Links, {through: LinksTags, foreignKey: "tagId"});
-
-await sequelize.sync();
