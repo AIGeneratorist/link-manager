@@ -101,6 +101,24 @@ input[type="checkbox"] {
 	padding: 5px;
 }
 
+/* Folder Lists */
+.folder-list {
+	list-style-type: none;
+	padding: 0;
+}
+.folder-list .folder-list-item {
+	background: rgba(192, 192, 192, 0.1);
+	border: 1px solid rgb(192, 192, 192);
+	border-radius: 4px;
+	margin: 5px 0;
+	padding: 5px;
+}
+.folder-list .folder-list-item .folder-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 /* Tag Lists */
 .tag-list {
 	list-style-type: none;

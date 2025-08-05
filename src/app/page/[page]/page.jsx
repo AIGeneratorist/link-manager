@@ -47,7 +47,10 @@ export default async function LinksPageView({params, searchParams}) {
 			<h1>Link Manager</h1>
 			<SearchBox />
 
-			<p>You can view tags <Link href="/tags">here</Link>.</p>
+			<p>
+				You can view folders <Link href="/folders">here</Link> and
+				tags <Link href="/tags">here</Link>.
+			</p>
 
 			<ul className="link-list">
 				{links.map(link => (
