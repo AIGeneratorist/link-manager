@@ -1,11 +1,23 @@
 "use server";
 
 import {Op} from "sequelize";
-import {Links, LinksTags, Tags} from "@/db/db.js";
+import {Folders, Links, LinksTags, Tags} from "@/db/db.js";
+import {getOrAddFolder} from "@/db/folders.js";
 import {getOrAddTags} from "@/db/tags.js";
 import {errorToDbResult, parseQueryParams, parseSearchQuery} from "@/utils/utils.js";
 
 export async function addLink(data) {
+	let folder;
+	if (data.folder) {
+		const folderRes = await getOrAddFolder(data.folder);
+		if (folderRes.error) {
+			return folderRes;
+		}
+		folder = folderRes.data;
+	} else {
+		folder = null;
+	}
+
 	let tags;
 	if (data.tags) {
 		const tagRes = await getOrAddTags(data.tags);
@@ -18,7 +30,10 @@ export async function addLink(data) {
 	}
 
 	try {
-		const link = await Links.create(data);
+		const link = await Links.create({
+			...data,
+			folderId: folder?.folderId || data.folderId || null
+		});
 
 		await LinksTags.bulkCreate(
 			tags.map(tag => {
@@ -26,6 +41,7 @@ export async function addLink(data) {
 			})
 		);
 
+		link.folder = folder;
 		link.tags = tags;
 
 		return {data: link};
@@ -42,7 +58,10 @@ export async function getLinks(options) {
 
 	try {
 		const [results, count] = await Promise.all([
-			Links.findAll({...parseRes.data, include: Tags}),
+			Links.findAll({
+				...parseRes.data,
+				include: [Folders, Tags]
+			}),
 			Links.count()
 		]);
 		return {data: {results, count}};
@@ -58,7 +77,9 @@ export async function getLink(id) {
 	}
 
 	try {
-		const link = await Links.findByPk(parsedId, {include: Tags});
+		const link = await Links.findByPk(parsedId, {
+			include: [Folders, Tags]
+		});
 		if (!link) {
 			return {error: "Link not found", status: 404};
 		}
@@ -91,7 +112,7 @@ export async function searchLinks(query, options) {
 			Links.findAll({
 				...parseRes.data,
 				where: whereOptions,
-				include: Tags
+				include: [Folders, Tags]
 			}),
 			Links.count({where: whereOptions})
 		]);
@@ -113,8 +134,18 @@ export async function updateLink(id, data) {
 			return {error: "Link not found", status: 404};
 		}
 
+		if (data.folder) {
+			const folderRes = await getOrAddFolder(data.folder);
+			if (folderRes.error) {
+				return folderRes;
+			}
+			link.folderId = folderRes.data.folderId;
+		} else if (data.folder === null) {
+			link.folderId = null;
+		}
+
 		for (const key in data) {
-			if (key != "tags") {
+			if (key != "folder" && key != "tags") {
 				link[key] = data[key];
 			}
 		}
@@ -193,6 +224,7 @@ export async function addLinkFromAPI(data) {
 	return {
 		data: {
 			...dbRes.data.toJSON(),
+			folder: dbRes.data.folder,
 			tags: dbRes.data.tags
 		}
 	};

@@ -2,7 +2,8 @@ import Link from "next/link";
 
 const priorities = [null, "Low", "Medium", "High"];
 
-export default function LinkListItem({link}) {
+export default function LinkListItem({link, folder}) {
+	const folderName = folder?.name || link.folder?.name;
 	const commentStr = link.comments && link.comments.length > 50 ?
 		`${link.comments.slice(0, 50)}...` :
 		link.comments;
@@ -19,7 +20,7 @@ export default function LinkListItem({link}) {
 			</div>
 			<ul className="link-props">
 				{link.title && <li>Title: {link.title}</li>}
-				{link.folder && <li>Folder: {link.folder}</li>}
+				{folderName && <li>Folder: {folderName}</li>}
 				{link.category && <li>Category: {link.category}</li>}
 				{link.type && <li>Type: {link.type}</li>}
 				{link.foundAt && <li>Found: {new Date(link.foundAt).toLocaleDateString()}</li>}

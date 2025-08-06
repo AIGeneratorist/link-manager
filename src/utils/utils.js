@@ -1,4 +1,4 @@
-import Sequelize, {DatabaseError, UniqueConstraintError, ValidationError} from "sequelize";
+import Sequelize, {DatabaseError, ForeignKeyConstraintError, UniqueConstraintError, ValidationError} from "sequelize";
 
 export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}, model) {
 	let page;
@@ -100,6 +100,9 @@ export function errorToDbResult(err) {
 			error: `Unique constraint error: ${err.errors[0].message}`,
 			status: 400
 		};
+	}
+	if (err instanceof ForeignKeyConstraintError) {
+		return {error: `Foreign key constraint error: ${err}`, status: 400};
 	}
 	if (err instanceof DatabaseError && err.message.startsWith("invalid input syntax")) {
 		return {error: `Invalid field value: ${err}`, status: 400};

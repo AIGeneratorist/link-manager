@@ -14,7 +14,7 @@ export default function LinkEditForm({link}) {
 	const [inputData, setInputData] = useState({
 		url: link.url,
 		title: link.title || "",
-		folder: link.folder || "",
+		folder: link.folder?.name || "",
 		category: link.category || "",
 		type: link.type || "",
 		foundAt: link.foundAt || "",

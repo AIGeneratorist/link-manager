@@ -28,8 +28,9 @@ export const Links = sequelize.define("links", {
 	title: {
 		type: Sequelize.STRING
 	},
-	folder: {
-		type: Sequelize.STRING
+	folderId: {
+		type: Sequelize.INTEGER,
+		field: "folder_id"
 	},
 	category: {
 		type: Sequelize.STRING
@@ -114,3 +115,6 @@ export const LinksTags = sequelize.define("links_tags", {
 
 Links.belongsToMany(Tags, {through: LinksTags, foreignKey: "linkId"});
 Tags.belongsToMany(Links, {through: LinksTags, foreignKey: "tagId"});
+
+Folders.hasMany(Links, {foreignKey: "folderId"});
+Links.belongsTo(Folders, {foreignKey: "folderId"});

@@ -53,11 +53,11 @@ export async function getFolder(slug, options) {
 		const [results, count] = await Promise.all([
 			Links.findAll({
 				...parseRes.data,
-				where: {folder: folder.name},
+				where: {folderId: folder.folderId},
 				include: Tags
 			}),
 			Links.count({
-				where: {folder: folder.name}
+				where: {folderId: folder.folderId}
 			})
 		]);
 
