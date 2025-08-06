@@ -1,0 +1,80 @@
+"use server";
+
+import {Categories, Folders, Links, Tags} from "@/db/db.js";
+import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
+
+export async function getOrAddCategory(name) {
+	if (!name) {
+		return {error: "Missing name", status: 400};
+	}
+
+	try {
+		const categoryWithName = await Categories.findOne({where: {name}});
+		if (!categoryWithName) {
+			const rawSlug = convertToSlug(name) || "category";
+			const categoryWithSlug = await Categories.findOne({where: {slug: rawSlug}});
+
+			const category = await Categories.create({
+				name,
+				slug: categoryWithSlug ? `${rawSlug}-${Date.now()}` : rawSlug
+			});
+			return {data: category};
+		}
+
+		return {data: categoryWithName};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function getCategories() {
+	try {
+		const categories = await Categories.findAll({
+			order: [["name", "ASC"]]
+		});
+		return {data: categories};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function getCategory(slug, options) {
+	const parseRes = parseQueryParams(options, Links);
+	if (parseRes.error) {
+		return {error: parseRes.error, status: 400};
+	}
+
+	try {
+		const category = await Categories.findOne({where: {slug}});
+		if (!category) {
+			return {error: "Category not found", status: 404};
+		}
+
+		const [results, count] = await Promise.all([
+			Links.findAll({
+				...parseRes.data,
+				where: {category: category.name},
+				include: [Folders, Tags]
+			}),
+			Links.count({
+				where: {category: category.name}
+			})
+		]);
+
+		return {data: {category, results, count}};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function deleteCategory(slug) {
+	try {
+		const deletedCount = await Categories.destroy({where: {slug}});
+		if (deletedCount == 0) {
+			return {error: "Category not found", status: 404};
+		}
+		return {error: null};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
