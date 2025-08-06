@@ -79,6 +79,27 @@ export const Folders = sequelize.define("folders", {
 	}
 });
 
+export const Categories = sequelize.define("categories", {
+	categoryId: {
+		type: Sequelize.INTEGER,
+		primaryKey: true,
+		autoIncrement: true,
+		field: "category_id"
+	},
+	// Names are case-sensitive
+	name: {
+		type: Sequelize.STRING,
+		allowNull: false,
+		unique: true
+	},
+	slug: {
+		type: Sequelize.STRING,
+		allowNull: false,
+		unique: true,
+		validate: {is: /^[0-9a-z]+(?:-[0-9a-z]+)*$/}
+	}
+});
+
 export const Tags = sequelize.define("tags", {
 	tagId: {
 		type: Sequelize.INTEGER,
