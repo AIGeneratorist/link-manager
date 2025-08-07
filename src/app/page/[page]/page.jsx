@@ -46,7 +46,8 @@ export default async function LinksPageView({params, searchParams}) {
 			<SearchBox />
 
 			<p>
-				You can view folders <Link href="/folders">here</Link> and
+				You can view folders <Link href="/folders">here</Link>,
+				categories <Link href="/categories">here</Link>, and
 				tags <Link href="/tags">here</Link>.
 			</p>
 
