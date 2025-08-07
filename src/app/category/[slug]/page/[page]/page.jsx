@@ -50,7 +50,7 @@ export default async function CategoryPageView({params, searchParams}) {
 			<h2>Links</h2>
 			<ul className="link-list">
 				{links.map(link => (
-					<LinkListItem link={link} key={link.linkId} />
+					<LinkListItem link={link} category={category} key={link.linkId} />
 				))}
 			</ul>
 			<Paginator page={parsedPage} count={count} limit={parsedLimit} prefix={prefix} />

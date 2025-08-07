@@ -53,11 +53,11 @@ export async function getCategory(slug, options) {
 		const [results, count] = await Promise.all([
 			Links.findAll({
 				...parseRes.data,
-				where: {category: category.name},
+				where: {categoryId: category.categoryId},
 				include: [Folders, Tags]
 			}),
 			Links.count({
-				where: {category: category.name}
+				where: {categoryId: category.categoryId}
 			})
 		]);
 

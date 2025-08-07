@@ -15,7 +15,7 @@ export default function LinkEditForm({link}) {
 		url: link.url,
 		title: link.title || "",
 		folder: link.folder?.name || "",
-		category: link.category || "",
+		category: link.category?.name || "",
 		type: link.type || "",
 		foundAt: link.foundAt || "",
 		readAt: link.readAt || "",

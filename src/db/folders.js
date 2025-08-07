@@ -1,6 +1,6 @@
 "use server";
 
-import {Folders, Links, Tags} from "@/db/db.js";
+import {Categories, Folders, Links, Tags} from "@/db/db.js";
 import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
 
 export async function getOrAddFolder(name) {
@@ -54,7 +54,7 @@ export async function getFolder(slug, options) {
 			Links.findAll({
 				...parseRes.data,
 				where: {folderId: folder.folderId},
-				include: Tags
+				include: [Categories, Tags]
 			}),
 			Links.count({
 				where: {folderId: folder.folderId}

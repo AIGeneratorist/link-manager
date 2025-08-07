@@ -1,7 +1,7 @@
 "use server";
 
 import {literal, Op} from "sequelize";
-import {Folders, Links, LinksTags, Tags} from "@/db/db.js";
+import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
 import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
 
 export async function getOrAddTags(tags) {
@@ -90,7 +90,7 @@ export async function getTag(slug, options) {
 						WHERE links_tags.link_id = links.link_id AND links_tags.tag_id = ${tag.tagId}
 					)
 				`),
-				include: [Folders, Tags]
+				include: [Folders, Categories, Tags]
 			}),
 			LinksTags.count({
 				where: {tagId: tag.tagId}

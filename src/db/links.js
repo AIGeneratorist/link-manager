@@ -1,7 +1,8 @@
 "use server";
 
 import {Op} from "sequelize";
-import {Folders, Links, LinksTags, Tags} from "@/db/db.js";
+import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
+import {getOrAddCategory} from "@/db/categories.js";
 import {getOrAddFolder} from "@/db/folders.js";
 import {getOrAddTags} from "@/db/tags.js";
 import {errorToDbResult, parseQueryParams, parseSearchQuery} from "@/utils/utils.js";
@@ -18,6 +19,17 @@ export async function addLink(data) {
 		folder = null;
 	}
 
+	let category;
+	if (data.category) {
+		const categoryRes = await getOrAddCategory(data.category);
+		if (categoryRes.error) {
+			return categoryRes;
+		}
+		category = categoryRes.data;
+	} else {
+		category = null;
+	}
+
 	let tags;
 	if (data.tags) {
 		const tagRes = await getOrAddTags(data.tags);
@@ -32,7 +44,8 @@ export async function addLink(data) {
 	try {
 		const link = await Links.create({
 			...data,
-			folderId: folder?.folderId || data.folderId || null
+			folderId: folder?.folderId || data.folderId || null,
+			categoryId: category?.categoryId || data.categoryId || null
 		});
 
 		await LinksTags.bulkCreate(
@@ -42,6 +55,7 @@ export async function addLink(data) {
 		);
 
 		link.folder = folder;
+		link.category = category;
 		link.tags = tags;
 
 		return {data: link};
@@ -60,7 +74,7 @@ export async function getLinks(options) {
 		const [results, count] = await Promise.all([
 			Links.findAll({
 				...parseRes.data,
-				include: [Folders, Tags]
+				include: [Folders, Categories, Tags]
 			}),
 			Links.count()
 		]);
@@ -78,7 +92,7 @@ export async function getLink(id) {
 
 	try {
 		const link = await Links.findByPk(parsedId, {
-			include: [Folders, Tags]
+			include: [Folders, Categories, Tags]
 		});
 		if (!link) {
 			return {error: "Link not found", status: 404};
@@ -112,7 +126,7 @@ export async function searchLinks(query, options) {
 			Links.findAll({
 				...parseRes.data,
 				where: whereOptions,
-				include: [Folders, Tags]
+				include: [Folders, Categories, Tags]
 			}),
 			Links.count({where: whereOptions})
 		]);
@@ -144,8 +158,18 @@ export async function updateLink(id, data) {
 			link.folderId = null;
 		}
 
+		if (data.category) {
+			const categoryRes = await getOrAddCategory(data.category);
+			if (categoryRes.error) {
+				return categoryRes;
+			}
+			link.categoryId = categoryRes.data.categoryId;
+		} else if (data.category === null) {
+			link.categoryId = null;
+		}
+
 		for (const key in data) {
-			if (key != "folder" && key != "tags") {
+			if (key != "folder" && key != "category" && key != "tags") {
 				link[key] = data[key];
 			}
 		}
@@ -225,6 +249,7 @@ export async function addLinkFromAPI(data) {
 		data: {
 			...dbRes.data.toJSON(),
 			folder: dbRes.data.folder,
+			category: dbRes.data.category,
 			tags: dbRes.data.tags
 		}
 	};
