@@ -92,7 +92,12 @@ export async function getLink(id) {
 
 	try {
 		const link = await Links.findByPk(parsedId, {
-			include: [Folders, Categories, Tags]
+			include: [
+				Folders,
+				Categories,
+				Tags,
+				{model: Links, as: "parentLink"}
+			]
 		});
 		if (!link) {
 			return {error: "Link not found", status: 404};
