@@ -21,7 +21,8 @@ export default function LinkEditForm({link}) {
 		readAt: link.readAt || "",
 		priority: link.priority || Priority.MEDIUM,
 		favorited: link.favorited || false,
-		comments: link.comments || ""
+		comments: link.comments || "",
+		parentLinkId: link.parentLinkId || ""
 	});
 	const [tags, setTags] = useState(
 		link.tags.map((tag, i) => {
@@ -55,6 +56,7 @@ export default function LinkEditForm({link}) {
 			foundAt: inputData.foundAt || null,
 			readAt: inputData.readAt || null,
 			comments: inputData.comments || null,
+			parentLinkId: inputData.parentLinkId ? parseInt(inputData.parentLinkId) : null,
 			tags: tags.map(tag => tag.name)
 		});
 
@@ -184,6 +186,15 @@ export default function LinkEditForm({link}) {
 				id="ta-comments"
 				onChange={ev => setInputData({...inputData, comments: ev.target.value})}
 			></textarea><br />
+
+			<label htmlFor="input-parent-link-id">Parent Link ID:</label>{" "}
+			<input
+				type="number"
+				name="parentLinkId"
+				value={inputData.parentLinkId}
+				id="input-parent-link-id"
+				onChange={ev => setInputData({...inputData, parentLinkId: ev.target.value})}
+			/><br />
 
 			Tags:
 			<div>{tagElems}</div>
