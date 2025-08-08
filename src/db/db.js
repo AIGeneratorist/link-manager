@@ -56,6 +56,10 @@ export const Links = sequelize.define("links", {
 	},
 	comments: {
 		type: Sequelize.STRING
+	},
+	parentLinkId: {
+		type: Sequelize.INTEGER,
+		field: "parent_link_id"
 	}
 });
 
@@ -134,6 +138,9 @@ export const LinksTags = sequelize.define("links_tags", {
 		field: "tag_id"
 	}
 });
+
+Links.hasMany(Links, {foreignKey: "parentLinkId", as: "childLinks"});
+Links.belongsTo(Links, {foreignKey: "parentLinkId", as: "parentLink"});
 
 Links.belongsToMany(Tags, {through: LinksTags, foreignKey: "linkId"});
 Tags.belongsToMany(Links, {through: LinksTags, foreignKey: "tagId"});
