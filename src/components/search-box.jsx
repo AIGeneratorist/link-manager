@@ -2,6 +2,7 @@
 
 import {useRouter} from "next/navigation";
 import {useState} from "react";
+import {toast} from "react-toastify";
 
 export default function SearchBox({query: rawQuery = ""}) {
 	const [query, setQuery] = useState(rawQuery);
@@ -10,7 +11,11 @@ export default function SearchBox({query: rawQuery = ""}) {
 	function handleSubmit(ev) {
 		ev.preventDefault();
 
-		if (query.length == 0) return;
+		if (query.length == 0) {
+			toast.error("Query cannot be empty");
+			return;
+		};
+
 		router.push(`/search/${encodeURIComponent(query)}`);
 	}
 

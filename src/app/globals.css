@@ -41,6 +41,11 @@ input[type="checkbox"] {
 	height: 15px;
 }
 
+/* Toasts */
+.toast {
+	font-family: inherit;
+}
+
 /* Paginators */
 .paginator {
 	text-align: center;

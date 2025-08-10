@@ -2,6 +2,7 @@
 
 import {useRouter} from "next/navigation";
 import {useState} from "react";
+import {toast} from "react-toastify";
 import {deleteLink} from "@/db/links.js";
 
 export default function LinkDeleteContainer({linkId}) {
@@ -11,10 +12,10 @@ export default function LinkDeleteContainer({linkId}) {
 	async function handleDelete() {
 		const dbRes = await deleteLink(linkId);
 		if (dbRes.error) {
-			throw new Error("Failed to delete link");
+			toast.error("Failed to delete link");
+		} else {
+			router.back();
 		}
-
-		router.back();
 	}
 
 	return (

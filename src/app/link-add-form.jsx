@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {toast} from "react-toastify";
 import {addLinkFromClient} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
@@ -29,7 +30,10 @@ export default function LinkAddForm() {
 	const [nextTagId, setNextTagId] = useState(0);
 
 	async function handleTagAdd() {
-		if (tagInput.length == 0) return;
+		if (tagInput.length == 0) {
+			toast.error("Tag name cannot be empty");
+			return;
+		}
 
 		setTags([...tags, {id: nextTagId, name: tagInput}]);
 		setTagInput("");
@@ -42,6 +46,11 @@ export default function LinkAddForm() {
 
 	async function handleSubmit(ev) {
 		ev.preventDefault();
+
+		if (!inputData.url) {
+			toast.error("URL cannot be empty");
+			return;
+		}
 
 		const dbRes = await addLinkFromClient({
 			...inputData,
@@ -57,7 +66,8 @@ export default function LinkAddForm() {
 		});
 
 		if (dbRes.error) {
-			throw new Error("Failed to add link");
+			toast.error("Failed to add link");
+			return;
 		}
 
 		setInputData({
@@ -74,6 +84,8 @@ export default function LinkAddForm() {
 			parentLinkId: ""
 		});
 		setTags([]);
+
+		toast.success("Link added successfully");
 	}
 
 	const tagElems = tags.map(tag => {

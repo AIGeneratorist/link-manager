@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {toast} from "react-toastify";
 import {updateLink} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
@@ -33,7 +34,10 @@ export default function LinkEditForm({link}) {
 	const [nextTagId, setNextTagId] = useState(link.tags.length);
 
 	async function handleTagAdd() {
-		if (tagInput.length == 0) return;
+		if (tagInput.length == 0) {
+			toast.error("Tag name cannot be empty");
+			return;
+		}
 
 		setTags([...tags, {id: nextTagId, name: tagInput}]);
 		setTagInput("");
@@ -46,6 +50,11 @@ export default function LinkEditForm({link}) {
 
 	async function handleSubmit(ev) {
 		ev.preventDefault();
+
+		if (!inputData.url) {
+			toast.error("URL cannot be empty");
+			return;
+		}
 
 		const dbRes = await updateLink(link.linkId, {
 			...inputData,
@@ -61,7 +70,9 @@ export default function LinkEditForm({link}) {
 		});
 
 		if (dbRes.error) {
-			throw new Error("Failed to edit link");
+			toast.error("Failed to edit link");
+		} else {
+			toast.success("Link edited successfully");
 		}
 	}
 
