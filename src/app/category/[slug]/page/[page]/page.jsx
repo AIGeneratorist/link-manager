@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ErrorFallback from "@/components/error-fallback.jsx";
 import Paginator from "@/components/paginator.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import {getCategory} from "@/db/categories.js";
@@ -31,7 +32,13 @@ export default async function CategoryPageView({params, searchParams}) {
 
 	const dbRes = await getCategory(slug, {page: parsedPage, sort, limit: parsedLimit});
 	if (dbRes.error) {
-		throw new Error("Failed to fetch category");
+		return (
+			<>
+				<div><Link href="/categories">&larr; Back</Link></div>
+				<h1>View Category</h1>
+				<ErrorFallback message="Failed to fetch category" />
+			</>
+		);
 	}
 
 	const category = dbRes.data.category;

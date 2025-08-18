@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ErrorFallback from "@/components/error-fallback.jsx";
 import Paginator from "@/components/paginator.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import {getFolder} from "@/db/folders.js";
@@ -30,7 +31,13 @@ export default async function FolderView({params, searchParams}) {
 
 	const dbRes = await getFolder(slug, {sort, limit: parsedLimit});
 	if (dbRes.error) {
-		throw new Error("Failed to fetch folder");
+		return (
+			<>
+				<div><Link href="/folders">&larr; Back</Link></div>
+				<h1>View Folder</h1>
+				<ErrorFallback message="Failed to fetch folder" />
+			</>
+		);
 	}
 
 	const folder = dbRes.data.folder;

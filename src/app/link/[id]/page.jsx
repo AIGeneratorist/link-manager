@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {Fragment} from "react";
+import ErrorFallback from "@/components/error-fallback.jsx";
 import {getLink} from "@/db/links.js";
 import LinkDeleteContainer from "./link-delete-container.jsx";
 import LinkEditContainer from "./link-edit-container.jsx";
@@ -11,7 +12,13 @@ export default async function LinkView({params}) {
 
 	const dbRes = await getLink(id);
 	if (dbRes.error) {
-		throw new Error("Failed to fetch link");
+		return (
+			<>
+				<div><Link href="/">&larr; Back</Link></div>
+				<h1>View Link</h1>
+				<ErrorFallback message="Failed to fetch link" />
+			</>
+		);
 	}
 
 	// The DB object cannot be sent directly to the client, so transforming is required

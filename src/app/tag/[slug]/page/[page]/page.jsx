@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ErrorFallback from "@/components/error-fallback.jsx";
 import Paginator from "@/components/paginator.jsx";
 import ViewOptions from "@/components/view-options.jsx";
 import {getTag} from "@/db/tags.js";
@@ -31,7 +32,13 @@ export default async function TagPageView({params, searchParams}) {
 
 	const dbRes = await getTag(slug, {page: parsedPage, sort, limit: parsedLimit});
 	if (dbRes.error) {
-		throw new Error("Failed to fetch tag");
+		return (
+			<>
+				<div><Link href="/tags">&larr; Back</Link></div>
+				<h1>View Tag</h1>
+				<ErrorFallback message="Failed to fetch tag" />
+			</>
+		);
 	}
 
 	const tag = dbRes.data.tag;

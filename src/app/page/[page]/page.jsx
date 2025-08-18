@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ErrorFallback from "@/components/error-fallback.jsx";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
 import ViewOptions from "@/components/view-options.jsx";
@@ -31,12 +32,23 @@ export default async function LinksPageView({params, searchParams}) {
 	const parsedLimit = limit && parseInt(limit);
 
 	const dbRes = await getLinks({page: parsedPage, sort, limit: parsedLimit});
+	let dbOutput;
 	if (dbRes.error) {
-		throw new Error("Failed to fetch links");
+		dbOutput = <ErrorFallback message="Failed to fetch links" />;
+	} else {
+		const links = dbRes.data.results;
+		const count = dbRes.data.count;
+		dbOutput = (
+			<>
+				<ul className="link-list">
+					{links.map(link => (
+						<LinkListItem link={link} key={link.linkId} />
+					))}
+				</ul>
+				<Paginator page={parsedPage} count={count} limit={parsedLimit} prefix="/" />
+			</>
+		);
 	}
-
-	const links = dbRes.data.results;
-	const count = dbRes.data.count;
 
 	return (
 		<>
@@ -49,12 +61,7 @@ export default async function LinksPageView({params, searchParams}) {
 				tags <Link href="/tags">here</Link>.
 			</p>
 
-			<ul className="link-list">
-				{links.map(link => (
-					<LinkListItem link={link} key={link.linkId} />
-				))}
-			</ul>
-			<Paginator page={parsedPage} count={count} limit={parsedLimit} prefix="/" />
+			{dbOutput}
 
 			<h2>View Options</h2>
 			<ViewOptions sorts={sorts} sort={sort} limit={parsedLimit} prefix="/" />
