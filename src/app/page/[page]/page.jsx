@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ErrorFallback from "@/components/error-fallback.jsx";
 import Paginator from "@/components/paginator.jsx";
 import SearchBox from "@/components/search-box.jsx";
@@ -54,12 +53,6 @@ export default async function LinksPageView({params, searchParams}) {
 		<>
 			<h1>Link Manager</h1>
 			<SearchBox />
-
-			<p>
-				You can view folders <Link href="/folders">here</Link>,
-				categories <Link href="/categories">here</Link>, and
-				tags <Link href="/tags">here</Link>.
-			</p>
 
 			{dbOutput}
 

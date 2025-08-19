@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+	<g fill="white">
+		<rect x="50" y="75" width="300" height="50" rx="25" ry="25" />
+		<rect x="50" y="175" width="300" height="50" rx="25" ry="25" />
+		<rect x="50" y="275" width="300" height="50" rx="25" ry="25" />
+	</g>
+</svg>

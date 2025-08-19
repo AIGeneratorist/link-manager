@@ -11,6 +11,32 @@ a {
 	text-decoration-color: rgb(192, 128, 255);
 }
 
+/* Navigation Container */
+nav a {
+	text-decoration: none;
+}
+
+nav #nav-top {
+	display: flex;
+	align-items: center;
+}
+
+nav #nav-menu-button-container {
+	width: 32px;
+	height: 32px;
+	cursor: pointer;
+}
+
+nav #nav-top-content {
+	flex-grow: 1;
+	font-weight: bold;
+}
+
+nav #nav-menu ul {
+	list-style-type: none;
+	padding: 0;
+}
+
 /* Forms & Buttons */
 button, input, select, textarea {
 	font-family: inherit;
@@ -158,4 +184,40 @@ input[type="checkbox"] {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Responsive CSS Rules */
+@media screen and (max-width: 800px) {
+	nav {
+		margin-bottom: 15px;
+	}
+
+	nav #nav-top-content {
+		margin-left: 5px;
+	}
+
+	nav #nav-menu {
+		display: none;
+	}
+	nav #nav-menu.open {
+		display: initial;
+	}
+}
+
+@media screen and (min-width: 800px) {
+	#outer-container {
+		display: flex;
+	}
+
+	nav {
+		width: 200px;
+	}
+
+	nav #nav-menu-button-container {
+		display: none;
+	}
+
+	main {
+		width: calc(100% - 200px);
+	}
 }
