@@ -16,7 +16,7 @@ export default async function LinkView({params}) {
 			<>
 				<div><Link href="/">&larr; Back</Link></div>
 				<h1>View Link</h1>
-				<ErrorFallback message="Failed to fetch link" />
+				<ErrorFallback message={`Failed to fetch link: ${dbRes.error}`} />
 			</>
 		);
 	}

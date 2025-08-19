@@ -10,7 +10,7 @@ export default async function Categories() {
 			<>
 				<div><Link href="/">&larr; Back</Link></div>
 				<h1>Categories</h1>
-				<ErrorFallback message="Failed to fetch categories" />
+				<ErrorFallback message={`Failed to fetch categories: ${dbRes.error}`} />
 			</>
 		);
 	}

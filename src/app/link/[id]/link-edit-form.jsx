@@ -70,7 +70,7 @@ export default function LinkEditForm({link}) {
 		});
 
 		if (dbRes.error) {
-			toast.error("Failed to edit link");
+			toast.error(`Failed to edit link: ${dbRes.error}`);
 		} else {
 			toast.success("Link edited successfully");
 		}

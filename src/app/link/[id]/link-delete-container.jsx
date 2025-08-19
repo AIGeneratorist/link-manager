@@ -12,7 +12,7 @@ export default function LinkDeleteContainer({linkId}) {
 	async function handleDelete() {
 		const dbRes = await deleteLink(linkId);
 		if (dbRes.error) {
-			toast.error("Failed to delete link");
+			toast.error(`Failed to delete link: ${dbRes.error}`);
 		} else {
 			router.back();
 		}

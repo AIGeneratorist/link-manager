@@ -36,7 +36,7 @@ export default async function CategoryPageView({params, searchParams}) {
 			<>
 				<div><Link href="/categories">&larr; Back</Link></div>
 				<h1>View Category</h1>
-				<ErrorFallback message="Failed to fetch category" />
+				<ErrorFallback message={`Failed to fetch category: ${dbRes.error}`} />
 			</>
 		);
 	}

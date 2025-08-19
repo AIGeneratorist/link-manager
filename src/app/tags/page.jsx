@@ -22,7 +22,7 @@ export default async function Tags({searchParams}) {
 	const dbRes = await getTags({sort, limit: parsedLimit});
 	let dbOutput;
 	if (dbRes.error) {
-		dbOutput = <ErrorFallback message="Failed to fetch tags" />;
+		dbOutput = <ErrorFallback message={`Failed to fetch tags: ${dbRes.error}`} />;
 	} else {
 		const tags = dbRes.data.results;
 		const count = dbRes.data.count;

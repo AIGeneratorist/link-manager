@@ -32,7 +32,7 @@ export default async function Home({searchParams}) {
 	const dbRes = await getLinks({sort, limit: parsedLimit});
 	let dbOutput;
 	if (dbRes.error) {
-		dbOutput = <ErrorFallback message="Failed to fetch links" />;
+		dbOutput = <ErrorFallback message={`Failed to fetch links: ${dbRes.error}`} />;
 	} else {
 		const links = dbRes.data.results;
 		const count = dbRes.data.count;

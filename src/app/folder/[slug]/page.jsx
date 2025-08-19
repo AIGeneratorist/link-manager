@@ -35,7 +35,7 @@ export default async function FolderView({params, searchParams}) {
 			<>
 				<div><Link href="/folders">&larr; Back</Link></div>
 				<h1>View Folder</h1>
-				<ErrorFallback message="Failed to fetch folder" />
+				<ErrorFallback message={`Failed to fetch folder: ${dbRes.error}`} />
 			</>
 		);
 	}

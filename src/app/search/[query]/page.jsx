@@ -34,7 +34,7 @@ export default async function LinkSearch({params, searchParams}) {
 	const dbRes = await searchLinks(parsedQuery, {sort, limit: parsedLimit});
 	let dbOutput;
 	if (dbRes.error) {
-		dbOutput = <ErrorFallback message="Failed to search links" />;
+		dbOutput = <ErrorFallback message={`Failed to search links: ${dbRes.error}`} />;
 	} else {
 		const links = dbRes.data.results;
 		const count = dbRes.data.count;

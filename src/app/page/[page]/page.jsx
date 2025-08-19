@@ -34,7 +34,7 @@ export default async function LinksPageView({params, searchParams}) {
 	const dbRes = await getLinks({page: parsedPage, sort, limit: parsedLimit});
 	let dbOutput;
 	if (dbRes.error) {
-		dbOutput = <ErrorFallback message="Failed to fetch links" />;
+		dbOutput = <ErrorFallback message={`Failed to fetch links: ${dbRes.error}`} />;
 	} else {
 		const links = dbRes.data.results;
 		const count = dbRes.data.count;

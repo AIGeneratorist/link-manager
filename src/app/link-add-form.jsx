@@ -66,7 +66,7 @@ export default function LinkAddForm() {
 		});
 
 		if (dbRes.error) {
-			toast.error("Failed to add link");
+			toast.error(`Failed to add link: ${dbRes.error}`);
 			return;
 		}
 

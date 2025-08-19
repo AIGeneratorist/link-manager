@@ -10,7 +10,7 @@ export default async function Folders() {
 			<>
 				<div><Link href="/">&larr; Back</Link></div>
 				<h1>Folders</h1>
-				<ErrorFallback message="Failed to fetch folders" />
+				<ErrorFallback message={`Failed to fetch folders: ${dbRes.error}`} />
 			</>
 		);
 	}

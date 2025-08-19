@@ -36,7 +36,7 @@ export default async function TagPageView({params, searchParams}) {
 			<>
 				<div><Link href="/tags">&larr; Back</Link></div>
 				<h1>View Tag</h1>
-				<ErrorFallback message="Failed to fetch tag" />
+				<ErrorFallback message={`Failed to fetch tag: ${dbRes.error}`} />
 			</>
 		);
 	}
