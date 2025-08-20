@@ -1,6 +1,6 @@
 "use server";
 
-import {Op} from "sequelize";
+import {fn, Op} from "sequelize";
 import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
 import {getOrAddCategory} from "@/db/categories.js";
 import {getOrAddFolder} from "@/db/folders.js";
@@ -101,6 +101,21 @@ export async function getLink(id) {
 		});
 		if (!link) {
 			return {error: "Link not found", status: 404};
+		}
+		return {data: link};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function getRandomLink() {
+	try {
+		const link = await Links.findOne({
+			order: [fn("RANDOM")],
+			include: [Folders, Categories, Tags]
+		});
+		if (!link) {
+			return {error: "No links found", status: 404};
 		}
 		return {data: link};
 	} catch (err) {
@@ -236,6 +251,15 @@ export async function deleteLink(id) {
 // Functions for client
 export async function addLinkFromClient(data) {
 	const dbRes = await addLink(data);
+	if (dbRes.error) {
+		return dbRes;
+	}
+
+	return {data: dbRes.data.toJSON()};
+}
+
+export async function getRandomLinkFromClient() {
+	const dbRes = await getRandomLink();
 	if (dbRes.error) {
 		return dbRes;
 	}
