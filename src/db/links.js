@@ -64,6 +64,111 @@ export async function addLink(data) {
 	}
 }
 
+export async function addLinks(urls, data) {
+	delete data.url;
+
+	let folder;
+	if (data.folder) {
+		const folderRes = await getOrAddFolder(data.folder);
+		if (folderRes.error) {
+			return folderRes;
+		}
+		folder = folderRes.data;
+	} else {
+		folder = null;
+	}
+
+	let category;
+	if (data.category) {
+		const categoryRes = await getOrAddCategory(data.category);
+		if (categoryRes.error) {
+			return categoryRes;
+		}
+		category = categoryRes.data;
+	} else {
+		category = null;
+	}
+
+	let tags;
+	if (data.tags) {
+		const tagRes = await getOrAddTags(data.tags);
+		if (tagRes.error) {
+			return tagRes;
+		}
+		tags = tagRes.data;
+	} else {
+		tags = [];
+	}
+
+	const tempLink = Links.build(data);
+
+	try {
+		await tempLink.validate({skip: ["url"]});
+
+		const duplicateLinks = await Links.findAll({
+			attributes: ["url"],
+			where: {
+				url: {[Op.in]: urls}
+			}
+		});
+
+		const uniqueURLs = [];
+		const duplicateURLs = [];
+		const invalidURLs = [];
+		const linkDataArray = [];
+
+		for (const url of urls) {
+			tempLink.set("url", url);
+			try {
+				await tempLink.validate({fields: ["url"]});
+			} catch {
+				invalidURLs.push(url);
+				continue;
+			}
+
+			if (!duplicateLinks.some(link => link.url == url) && !uniqueURLs.includes(url)) {
+				uniqueURLs.push(url);
+				linkDataArray.push({
+					...data,
+					url,
+					folderId: folder?.folderId || data.folderId || null,
+					categoryId: category?.categoryId || data.categoryId || null
+				});
+			} else {
+				duplicateURLs.push(url);
+			}
+		}
+
+		const links = await Links.bulkCreate(linkDataArray);
+
+		await LinksTags.bulkCreate(
+			tags.map(tag => {
+				return links.map(link => {
+					return {linkId: link.linkId, tagId: tag.tagId};
+				});
+			})
+				.flat()
+		);
+
+		for (const link of links) {
+			link.folder = folder;
+			link.category = category;
+			link.tags = tags;
+		}
+
+		return {
+			data: {
+				uniqueLinkData: links,
+				uniqueURLs,
+				duplicateURLs,
+				invalidURLs
+			}
+		};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
 export async function getLinks(options) {
 	const parseRes = parseQueryParams(options, Links);
 	if (parseRes.error) {
@@ -231,6 +336,61 @@ export async function updateLink(id, data) {
 	}
 }
 
+export async function updateLinks(ids, data) {
+	if (!Array.isArray(ids)) {
+		return {error: "IDs must be an array", status: 400};
+	}
+
+	delete data.url;
+
+	const parsedData = {...data};
+
+	if (data.folder) {
+		const folderRes = await getOrAddFolder(data.folder);
+		if (folderRes.error) {
+			return folderRes;
+		}
+		parsedData.folderId = folderRes.data.folderId;
+	} else if (data.folder === null) {
+		parsedData.folderId = null;
+	}
+
+	if (data.category) {
+		const categoryRes = await getOrAddCategory(data.category);
+		if (categoryRes.error) {
+			return categoryRes;
+		}
+		parsedData.categoryId = categoryRes.data.categoryId;
+	} else if (data.category === null) {
+		parsedData.categoryId = null;
+	}
+
+	const tempLink = Links.build(parsedData);
+	if (!tempLink.changed()) {
+		return {error: "Invalid field name(s)", status: 400};
+	}
+
+	try {
+		await tempLink.validate({skip: ["url"]});
+
+		const parsedIds = ids.map(id => parseInt(id)).filter(id => !isNaN(id));
+		const [updatedCount] = await Links.update(parsedData, {
+			where: {
+				linkId: {[Op.in]: parsedIds}
+			}
+		});
+
+		return {
+			data: {
+				successes: updatedCount,
+				failures: ids.length - updatedCount
+			}
+		};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
 export async function deleteLink(id) {
 	const parsedId = parseInt(id);
 	if (isNaN(parsedId)) {
@@ -248,6 +408,29 @@ export async function deleteLink(id) {
 	}
 }
 
+export async function deleteLinks(ids) {
+	if (!Array.isArray(ids)) {
+		return {error: "IDs must be an array", status: 400};
+	}
+
+	const parsedIds = ids.map(id => parseInt(id)).filter(id => !isNaN(id));
+	try {
+		const deletedCount = await Links.destroy({
+			where: {
+				linkId: {[Op.in]: parsedIds}
+			}
+		});
+		return {
+			data: {
+				successes: deletedCount,
+				failures: ids.length - deletedCount
+			}
+		};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
 // Functions for client
 export async function addLinkFromClient(data) {
 	const dbRes = await addLink(data);
@@ -256,6 +439,20 @@ export async function addLinkFromClient(data) {
 	}
 
 	return {data: dbRes.data.toJSON()};
+}
+
+export async function addLinksFromClient(urls, data) {
+	const dbRes = await addLinks(urls, data);
+	if (dbRes.error) {
+		return dbRes;
+	}
+
+	return {
+		data: {
+			...dbRes.data,
+			uniqueLinkData: dbRes.data.uniqueLinkData.map(link => link.toJSON())
+		}
+	};
 }
 
 export async function getRandomLinkFromClient() {
@@ -280,6 +477,27 @@ export async function addLinkFromAPI(data) {
 			folder: dbRes.data.folder,
 			category: dbRes.data.category,
 			tags: dbRes.data.tags
+		}
+	};
+}
+
+export async function addLinksFromAPI(urls, data) {
+	const dbRes = await addLinks(urls, data);
+	if (dbRes.error) {
+		return dbRes;
+	}
+
+	return {
+		data: {
+			...dbRes.data,
+			uniqueLinkData: dbRes.data.uniqueLinkData.map(link => {
+				return {
+					...link.toJSON(),
+					folder: link.folder,
+					category: link.category,
+					tags: link.tags
+				};
+			})
 		}
 	};
 }
