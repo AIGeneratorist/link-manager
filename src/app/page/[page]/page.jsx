@@ -59,7 +59,7 @@ export default async function LinksPageView({params, searchParams}) {
 			<h2>View Options</h2>
 			<ViewOptions sorts={sorts} sort={sort} limit={parsedLimit} prefix="/" />
 
-			<h2>Add New Link</h2>
+			<h2>Add New Links</h2>
 			<LinkAddForm />
 		</>
 	);

@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 import {toast} from "react-toastify";
-import {addLinkFromClient} from "@/db/links.js";
+import {addLinksFromClient} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
@@ -12,8 +12,8 @@ const Priority = {
 };
 
 export default function LinkAddForm() {
+	const [urls, setURLs] = useState("");
 	const [inputData, setInputData] = useState({
-		url: "",
 		title: "",
 		folder: "",
 		category: "",
@@ -47,12 +47,27 @@ export default function LinkAddForm() {
 	async function handleSubmit(ev) {
 		ev.preventDefault();
 
-		if (!inputData.url) {
-			toast.error("URL cannot be empty");
+		const parsedURLs = [];
+		let i = 0;
+		try {
+			for (const url of urls.split("\n")) {
+				const trimmedURL = url.trim();
+				if (trimmedURL.length > 0) {
+					new URL(trimmedURL); // This will throw an error if the URL is invalid
+					parsedURLs.push(trimmedURL);
+					i++;
+				}
+			}
+		} catch {
+			toast.error(`URL #${i + 1} is invalid`);
+			return;
+		}
+		if (parsedURLs.length == 0) {
+			toast.error("No URLs provided");
 			return;
 		}
 
-		const dbRes = await addLinkFromClient({
+		const dbRes = await addLinksFromClient(parsedURLs, {
 			...inputData,
 			title: inputData.title || null,
 			folder: inputData.folder || null,
@@ -66,12 +81,12 @@ export default function LinkAddForm() {
 		});
 
 		if (dbRes.error) {
-			toast.error(`Failed to add link: ${dbRes.error}`);
+			toast.error(`Failed to add links: ${dbRes.error}`);
 			return;
 		}
 
+		setURLs("");
 		setInputData({
-			url: "",
 			title: "",
 			folder: "",
 			category: "",
@@ -85,7 +100,8 @@ export default function LinkAddForm() {
 		});
 		setTags([]);
 
-		toast.success("Link added successfully");
+		toast.info(`${dbRes.data.uniqueURLs.length} link(s) added successfully ` +
+			`(${dbRes.data.duplicateURLs.length} duplicate(s))`);
 	}
 
 	const tagElems = tags.map(tag => {
@@ -100,15 +116,15 @@ export default function LinkAddForm() {
 
 	return (
 		<form id="link-add-form" onSubmit={handleSubmit}>
-			<label htmlFor="input-url">URL:</label>{" "}
-			<input
-				type="text"
-				name="url"
-				value={inputData.url}
-				autoComplete="off"
-				id="input-url"
-				onChange={ev => setInputData({...inputData, url: ev.target.value})}
-			/><br />
+			<label htmlFor="input-urls">URLs:</label><br />
+			<textarea
+				name="urls"
+				value={urls}
+				rows="10"
+				cols="50"
+				id="input-urls"
+				onChange={ev => setURLs(ev.target.value)}
+			></textarea><br />
 
 			<label htmlFor="input-title">Title:</label>{" "}
 			<input
