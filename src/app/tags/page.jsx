@@ -8,14 +8,14 @@ import TagListItem from "./tag-list-item.jsx";
 const sorts = [
 	{name: "Name (A-Z)", value: "nameAsc"},
 	{name: "Name (Z-A)", value: "nameDesc"},
-	{name: "Newest", value: "createdAtDesc"},
-	{name: "Oldest", value: "createdAtAsc"},
+	{name: "Newest", value: "tagIdDesc"},
+	{name: "Oldest", value: "tagIdAsc"},
 	{name: "Slug (A-Z)", value: "slugAsc"},
 	{name: "Slug (Z-A)", value: "slugDesc"}
 ];
 
 export default async function Tags({searchParams}) {
-	const {sort, limit} = await searchParams;
+	const {sort = "tagIdDesc", limit} = await searchParams;
 
 	const parsedLimit = limit && parseInt(limit);
 

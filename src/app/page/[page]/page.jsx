@@ -9,8 +9,8 @@ import LinkListItem from "../../link-list-item.jsx";
 const sorts = [
 	{name: "URL (A-Z)", value: "urlAsc"},
 	{name: "URL (Z-A)", value: "urlDesc"},
-	{name: "Newest", value: "createdAtDesc"},
-	{name: "Oldest", value: "createdAtAsc"},
+	{name: "Newest", value: "linkIdDesc"},
+	{name: "Oldest", value: "linkIdAsc"},
 	{name: "Title (A-Z)", value: "titleAsc"},
 	{name: "Title (Z-A)", value: "titleDesc"},
 	{name: "Type (A-Z)", value: "typeAsc"},
@@ -25,7 +25,7 @@ const sorts = [
 
 export default async function LinksPageView({params, searchParams}) {
 	const {page} = await params;
-	const {sort, limit} = await searchParams;
+	const {sort = "linkIdDesc", limit} = await searchParams;
 
 	const parsedPage = parseInt(page);
 	const parsedLimit = limit && parseInt(limit);

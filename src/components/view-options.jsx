@@ -6,7 +6,7 @@ import {getViewURL} from "@/utils/client-utils.js";
 
 export default function ViewOptions({
 	sorts,
-	sort: rawSort = "createdAtDesc",
+	sort: rawSort,
 	limit: rawLimit = 25,
 	prefix = "/"
 }) {
