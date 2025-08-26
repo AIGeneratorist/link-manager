@@ -1,5 +1,6 @@
 "use server";
 
+import {Op} from "sequelize";
 import {Categories, Folders, Links, Tags} from "@/db/db.js";
 import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
 
@@ -22,6 +23,57 @@ export async function getOrAddCategory(name) {
 		}
 
 		return {data: categoryWithName};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function getOrAddCategories(categories) {
+	if (!Array.isArray(categories)) {
+		return {error: "Categories must be an array", status: 400};
+	}
+
+	const categorySet = new Set(categories);
+	categorySet.delete("");
+
+	const parsedInputCategoryNames = [...categorySet];
+
+	try {
+		const existingCategories = await Categories.findAll({
+			where: {
+				name: {[Op.in]: parsedInputCategoryNames}
+			}
+		});
+		const uniqueCategoryNames = parsedInputCategoryNames.filter(categoryName => {
+			return !existingCategories.some(ec => ec.name == categoryName);
+		});
+		const categoryData = uniqueCategoryNames.map(categoryName => {
+			return {
+				name: categoryName,
+				slug: convertToSlug(categoryName) || "category"
+			};
+		});
+
+		const categoriesWithExistingSlugs = await Categories.findAll({
+			where: {
+				slug: {[Op.in]: categoryData.map(cd => cd.slug)}
+			}
+		});
+		const existingSlugs = categoriesWithExistingSlugs.map(category => category.slug);
+
+		let slugNum = Date.now();
+		for (const cd of categoryData) {
+			if (existingSlugs.includes(cd.slug)) {
+				cd.slug += "-" + slugNum++;
+			}
+			existingSlugs.push(cd.slug);
+		}
+
+		const newCategories = await Categories.bulkCreate(categoryData);
+
+		return {
+			data: [...existingCategories, ...newCategories]
+		};
 	} catch (err) {
 		return errorToDbResult(err);
 	}

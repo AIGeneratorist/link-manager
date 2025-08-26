@@ -2,8 +2,8 @@
 
 import {fn, Op} from "sequelize";
 import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
-import {getOrAddCategory} from "@/db/categories.js";
-import {getOrAddFolder} from "@/db/folders.js";
+import {getOrAddCategories, getOrAddCategory} from "@/db/categories.js";
+import {getOrAddFolder, getOrAddFolders} from "@/db/folders.js";
 import {getOrAddTags} from "@/db/tags.js";
 import {errorToDbResult, parseQueryParams, parseSearchQuery} from "@/utils/utils.js";
 
@@ -164,6 +164,119 @@ export async function addLinks(urls, data) {
 				invalidURLs
 			}
 		};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function addLinksBatch(data) {
+	const urls = [];
+	const folderNames = [];
+	const categoryNames = [];
+	const tagNames = [];
+
+	for (const link of data) {
+		urls.push(link.url);
+
+		if (link.folder) {
+			folderNames.push(link.folder);
+		}
+		if (link.category) {
+			categoryNames.push(link.category);
+		}
+		if (Array.isArray(link.tags)) {
+			tagNames.push(...link.tags);
+		}
+	}
+
+	const folderRes = await getOrAddFolders(folderNames);
+	if (folderRes.error) {
+		return folderRes;
+	}
+	const folders = folderRes.data;
+
+	const categoryRes = await getOrAddCategories(categoryNames);
+	if (categoryRes.error) {
+		return categoryRes;
+	}
+	const categories = categoryRes.data;
+
+	const tagRes = await getOrAddTags(tagNames);
+	if (tagRes.error) {
+		return tagRes;
+	}
+	const tags = tagRes.data;
+
+	const uniqueURLs = new Set();
+	const results = [];
+
+	try {
+		const duplicateLinks = await Links.findAll({
+			attributes: ["url"],
+			where: {
+				url: {[Op.in]: urls}
+			}
+		});
+
+		for (const linkData of data) {
+			const url = linkData.url;
+
+			if (duplicateLinks.some(link => link.url == url) || uniqueURLs.has(url)) {
+				results.push({url, status: "duplicate"});
+				continue;
+			}
+
+			if (linkData.tags && !Array.isArray(linkData.tags)) {
+				results.push({
+					url,
+					status: "error",
+					error: "Property \"tags\" must be an array"
+				});
+				continue;
+			}
+
+			const linkFolder = folders.find(folder => folder.name == linkData.folder) || null;
+			const linkCategory = categories.find(category => category.name == linkData.category) || null;
+			try {
+				const link = await Links.create({
+					...linkData,
+					folderId: linkFolder?.folderId || linkData.folderId || null,
+					categoryId: linkCategory?.categoryId || linkData.categoryId || null
+				});
+
+				const linkTagNames = linkData.tags || [];
+				const linkTags = tags.filter(tag => linkTagNames.includes(tag.name));
+
+				await LinksTags.bulkCreate(
+					linkTags.map(tag => {
+						return {
+							linkId: link.linkId,
+							tagId: tag.tagId
+						};
+					})
+				);
+
+				link.folder = linkFolder;
+				link.category = linkCategory;
+				link.tags = linkTags;
+
+				uniqueURLs.add(url);
+
+				results.push({
+					url,
+					status: "success",
+					data: link
+				});
+			} catch (err) {
+				results.push({
+					url: url || null,
+					status: "error",
+					error: errorToDbResult(err).error
+				});
+			}
+		}
+
+		return {data: results};
 	} catch (err) {
 		return errorToDbResult(err);
 	}
@@ -391,6 +504,72 @@ export async function updateLinks(ids, data) {
 	}
 }
 
+export async function updateLinksBatch(data) {
+	const results = [];
+	for (const linkData of data) {
+		if (!linkData.id) {
+			results.push({
+				id: null,
+				status: "error",
+				error: "Missing property \"id\""
+			});
+			continue;
+		}
+
+		const id = parseInt(linkData.id);
+		if (isNaN(id)) {
+			results.push({
+				id: linkData.id,
+				status: "error",
+				error: "Invalid ID"
+			});
+			continue;
+		}
+
+		if (!linkData.data) {
+			results.push({
+				id,
+				status: "error",
+				error: "Missing property \"data\""
+			});
+			continue;
+		}
+
+		try {
+			const tempLink = Links.build(linkData.data);
+			if (!tempLink.changed()) {
+				results.push({
+					id,
+					status: "error",
+					error: "Invalid field name(s)"
+				});
+				continue;
+			}
+
+			await tempLink.validate({skip: ["url"]});
+
+			const [updatedCount] = await Links.update(linkData.data, {where: {linkId: id}});
+			if (updatedCount > 0) {
+				results.push({id, status: "success"});
+			} else {
+				results.push({
+					id,
+					status: "error",
+					error: "Link not found"
+				});
+			}
+		} catch (err) {
+			results.push({
+				id,
+				status: "error",
+				error: errorToDbResult(err).error
+			});
+		}
+	}
+
+	return {data: results};
+}
+
 export async function deleteLink(id) {
 	const parsedId = parseInt(id);
 	if (isNaN(parsedId)) {
@@ -499,5 +678,29 @@ export async function addLinksFromAPI(urls, data) {
 				};
 			})
 		}
+	};
+}
+
+export async function addLinksBatchFromAPI(data) {
+	const dbRes = await addLinksBatch(data);
+	if (dbRes.error) {
+		return dbRes;
+	}
+
+	return {
+		data: dbRes.data.map(result => {
+			if (result.data) {
+				return {
+					...result,
+					data: {
+						...result.data.toJSON(),
+						folder: result.data.folder,
+						category: result.data.category,
+						tags: result.data.tags
+					}
+				};
+			}
+			return result;
+		})
 	};
 }

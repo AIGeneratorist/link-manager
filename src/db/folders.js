@@ -1,5 +1,6 @@
 "use server";
 
+import {Op} from "sequelize";
 import {Categories, Folders, Links, Tags} from "@/db/db.js";
 import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
 
@@ -22,6 +23,57 @@ export async function getOrAddFolder(name) {
 		}
 
 		return {data: folderWithName};
+	} catch (err) {
+		return errorToDbResult(err);
+	}
+}
+
+export async function getOrAddFolders(folders) {
+	if (!Array.isArray(folders)) {
+		return {error: "Folders must be an array", status: 400};
+	}
+
+	const folderSet = new Set(folders);
+	folderSet.delete("");
+
+	const parsedInputFolderNames = [...folderSet];
+
+	try {
+		const existingFolders = await Folders.findAll({
+			where: {
+				name: {[Op.in]: parsedInputFolderNames}
+			}
+		});
+		const uniqueFolderNames = parsedInputFolderNames.filter(folderName => {
+			return !existingFolders.some(ef => ef.name == folderName);
+		});
+		const folderData = uniqueFolderNames.map(folderName => {
+			return {
+				name: folderName,
+				slug: convertToSlug(folderName) || "folder"
+			};
+		});
+
+		const foldersWithExistingSlugs = await Folders.findAll({
+			where: {
+				slug: {[Op.in]: folderData.map(fd => fd.slug)}
+			}
+		});
+		const existingSlugs = foldersWithExistingSlugs.map(folder => folder.slug);
+
+		let slugNum = Date.now();
+		for (const fd of folderData) {
+			if (existingSlugs.includes(fd.slug)) {
+				fd.slug += "-" + slugNum++;
+			}
+			existingSlugs.push(fd.slug);
+		}
+
+		const newFolders = await Folders.bulkCreate(folderData);
+
+		return {
+			data: [...existingFolders, ...newFolders]
+		};
 	} catch (err) {
 		return errorToDbResult(err);
 	}
