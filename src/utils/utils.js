@@ -36,8 +36,13 @@ export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}
 		}
 
 		const attributes = model.getAttributes();
-		if (!attributes[sortField]) {
+		const attribute = attributes[sortField];
+		if (!attribute) {
 			return {error: "Invalid sort field"};
+		}
+
+		if (sortOrder == "DESC" && !attribute.primaryKey && attribute.allowNull != false) {
+			sortOrder = "DESC NULLS LAST";
 		}
 	} else {
 		sortField = "createdAt";
