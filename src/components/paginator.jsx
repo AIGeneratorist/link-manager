@@ -1,9 +1,12 @@
 "use client";
 
 import {useRouter, useSearchParams} from "next/navigation";
+import {useState} from "react";
+import {toast} from "react-toastify";
 import {getViewURL} from "@/utils/client-utils.js";
 
 export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
+	const [inputPage, setInputPage] = useState(page);
 	const router = useRouter();
 	const searchParams = useSearchParams();
 
@@ -13,6 +16,22 @@ export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
 
 	function handlePageChange(newPage) {
 		router.push(getViewURL(prefix, searchParams, {page: newPage}));
+	}
+
+	function handlePageInputBlur() {
+		const parsedPage = parseInt(inputPage);
+		if (isNaN(parsedPage)) {
+			toast.error("Invalid page");
+			return;
+		}
+		if (parsedPage < 1 || parsedPage > totalPages) {
+			toast.error("Page out of range");
+			return;
+		}
+
+		if (parsedPage != page) {
+			handlePageChange(parsedPage);
+		}
 	}
 
 	return (
@@ -25,7 +44,18 @@ export default function Paginator({page = 1, count, limit = 25, prefix = "/"}) {
 			</button>
 
 			{" "}
-			{page} / {totalPages}
+			<input
+				type="text"
+				name="page"
+				value={inputPage}
+				autoComplete="off"
+				disabled={!hasPreviousPage && !hasNextPage}
+				size={Math.max(Math.floor(Math.log10(totalPages)) + 1, 1)}
+				className="paginator-input"
+				onBlur={handlePageInputBlur}
+				onChange={ev => setInputPage(ev.target.value)}
+			/>{" "}
+			/ {totalPages}
 			{" "}
 
 			<button disabled={!hasNextPage} onClick={() => handlePageChange(page + 1)}>

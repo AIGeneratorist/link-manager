@@ -81,6 +81,9 @@ input[type="checkbox"] {
 	width: 25px;
 	height: 25px;
 }
+.paginator .paginator-input {
+	text-align: center;
+}
 
 /* Link Lists */
 .link-list {
