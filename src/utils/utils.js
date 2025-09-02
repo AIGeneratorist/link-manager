@@ -18,7 +18,7 @@ export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}
 			return {error: "Invalid limit"};
 		}
 	} else {
-		limit = 25;
+		limit = rawLimit !== null ? 25 : null;
 	}
 
 	let sortField;

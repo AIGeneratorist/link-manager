@@ -1,8 +1,10 @@
 import {getFolders, getOrAddFolder} from "@/db/folders.js";
 import {dbResultToResponse} from "@/utils/utils.js";
 
-export const GET = async () => {
-	const dbRes = await getFolders();
+export const GET = async req => {
+	const dbRes = await getFolders({
+		sort: req.nextUrl.searchParams.get("sort")
+	});
 	return dbResultToResponse(dbRes);
 };
 

@@ -1,8 +1,10 @@
 import {getCategories, getOrAddCategory} from "@/db/categories.js";
 import {dbResultToResponse} from "@/utils/utils.js";
 
-export const GET = async () => {
-	const dbRes = await getCategories();
+export const GET = async req => {
+	const dbRes = await getCategories({
+		sort: req.nextUrl.searchParams.get("sort")
+	});
 	return dbResultToResponse(dbRes);
 };
 

@@ -79,11 +79,14 @@ export async function getOrAddCategories(categories) {
 	}
 }
 
-export async function getCategories() {
+export async function getCategories(options) {
+	const parseRes = parseQueryParams(options, Categories);
+	if (parseRes.error) {
+		return {error: parseRes.error, status: 400};
+	}
+
 	try {
-		const categories = await Categories.findAll({
-			order: [["name", "ASC"]]
-		});
+		const categories = await Categories.findAll(parseRes.data);
 		return {data: categories};
 	} catch (err) {
 		return errorToDbResult(err);

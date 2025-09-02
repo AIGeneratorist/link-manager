@@ -79,11 +79,14 @@ export async function getOrAddFolders(folders) {
 	}
 }
 
-export async function getFolders() {
+export async function getFolders(options) {
+	const parseRes = parseQueryParams(options, Folders);
+	if (parseRes.error) {
+		return {error: parseRes.error, status: 400};
+	}
+
 	try {
-		const folders = await Folders.findAll({
-			order: [["name", "ASC"]]
-		});
+		const folders = await Folders.findAll(parseRes.data);
 		return {data: folders};
 	} catch (err) {
 		return errorToDbResult(err);
