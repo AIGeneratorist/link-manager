@@ -2,7 +2,7 @@
 
 import {literal, Op} from "sequelize";
 import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
-import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
+import {convertToSlug, errorToDbResult, mergeOptions, parseQueryParams} from "@/utils/utils.js";
 
 export async function getOrAddTags(tags) {
 	if (!Array.isArray(tags)) {
@@ -82,16 +82,24 @@ export async function getTag(slug, options) {
 		}
 
 		const [results, count] = await Promise.all([
-			Links.findAll({
-				...parseRes.data,
-				where: literal(`
-					EXISTS (
-						SELECT 1 FROM links_tags
-						WHERE links_tags.link_id = links.link_id AND links_tags.tag_id = ${tag.tagId}
-					)
-				`),
-				include: [Folders, Categories, Tags]
-			}),
+			Links.findAll(
+				mergeOptions([
+					parseRes.data,
+					{
+						where: literal(`
+							EXISTS (
+								SELECT 1 FROM links_tags
+								WHERE links_tags.link_id = links.link_id AND links_tags.tag_id = ${tag.tagId}
+							)
+						`),
+						include: [
+							{model: Folders},
+							{model: Categories},
+							{model: Tags}
+						]
+					}
+				])
+			),
 			LinksTags.count({
 				where: {tagId: tag.tagId}
 			})

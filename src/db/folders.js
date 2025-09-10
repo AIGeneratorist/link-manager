@@ -2,7 +2,7 @@
 
 import {Op} from "sequelize";
 import {Categories, Folders, Links, Tags} from "@/db/db.js";
-import {convertToSlug, errorToDbResult, parseQueryParams} from "@/utils/utils.js";
+import {convertToSlug, errorToDbResult, mergeOptions, parseQueryParams} from "@/utils/utils.js";
 
 export async function getOrAddFolder(name) {
 	if (!name) {
@@ -106,11 +106,18 @@ export async function getFolder(slug, options) {
 		}
 
 		const [results, count] = await Promise.all([
-			Links.findAll({
-				...parseRes.data,
-				where: {folderId: folder.folderId},
-				include: [Categories, Tags]
-			}),
+			Links.findAll(
+				mergeOptions([
+					parseRes.data,
+					{
+						where: {folderId: folder.folderId},
+						include: [
+							{model: Categories},
+							{model: Tags}
+						]
+					}
+				])
+			),
 			Links.count({
 				where: {folderId: folder.folderId}
 			})

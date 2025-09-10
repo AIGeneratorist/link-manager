@@ -5,7 +5,7 @@ import {Categories, Folders, Links, LinksTags, Tags} from "@/db/db.js";
 import {getOrAddCategories, getOrAddCategory} from "@/db/categories.js";
 import {getOrAddFolder, getOrAddFolders} from "@/db/folders.js";
 import {getOrAddTags} from "@/db/tags.js";
-import {errorToDbResult, parseQueryParams, parseSearchQuery} from "@/utils/utils.js";
+import {errorToDbResult, mergeOptions, parseQueryParams, parseSearchQuery} from "@/utils/utils.js";
 
 export async function addLink(data) {
 	let folder;
@@ -290,10 +290,18 @@ export async function getLinks(options) {
 
 	try {
 		const [results, count] = await Promise.all([
-			Links.findAll({
-				...parseRes.data,
-				include: [Folders, Categories, Tags]
-			}),
+			Links.findAll(
+				mergeOptions([
+					parseRes.data,
+					{
+						include: [
+							{model: Folders},
+							{model: Categories},
+							{model: Tags}
+						]
+					}
+				])
+			),
 			Links.count()
 		]);
 		return {data: {results, count}};
@@ -361,11 +369,19 @@ export async function searchLinks(query, options) {
 
 	try {
 		const [results, count] = await Promise.all([
-			Links.findAll({
-				...parseRes.data,
-				where: whereOptions,
-				include: [Folders, Categories, Tags]
-			}),
+			Links.findAll(
+				mergeOptions([
+					parseRes.data,
+					{
+						where: whereOptions,
+						include: [
+							{model: Folders},
+							{model: Categories},
+							{model: Tags}
+						]
+					}
+				])
+			),
 			Links.count({where: whereOptions})
 		]);
 		return {data: {results, count}};

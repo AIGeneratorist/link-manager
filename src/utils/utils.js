@@ -131,3 +131,54 @@ export function dbResultToResponse(dbRes) {
 export function convertToSlug(name) {
 	return name.toLowerCase().replace(/[^0-9a-z]+/g, "-").replace(/^-|-$/g, "");
 }
+
+function mergeObjects(obj1, obj2) {
+	for (const key in obj2) {
+		const value2 = obj2[key];
+		if (Array.isArray(value2)) {
+			if (obj1[key]) {
+				let matchFn;
+				if (key == "include") {
+					matchFn = (a, b) => a.model == b.model;
+				} else {
+					matchFn = (a, b) => a == b;
+				}
+
+				for (const item2 of value2) {
+					const item1 = obj1[key].find(item => matchFn(item, item2));
+					if (item1) {
+						Object.assign(item1, item2);
+					} else {
+						obj1[key].push(item2);
+					}
+				}
+			} else {
+				obj1[key] = [...value2];
+			}
+		} else if (value2?.toString() == "[object Object]") {
+			if (key == "where") {
+				obj1[key] = {
+					[Sequelize.Op.and]: [obj1[key], value2]
+				};
+			} else {
+				obj1[key] = mergeObjects(obj1[key] || {}, value2);
+			}
+		} else {
+			obj1[key] = value2;
+		}
+	}
+
+	for (const symbol of Object.getOwnPropertySymbols(obj2)) {
+		obj1[symbol] = obj2[symbol];
+	}
+
+	return obj1;
+}
+
+export function mergeOptions(optionsArray) {
+	const newOptions = {...optionsArray[0]};
+	for (let i = 1; i < optionsArray.length; i++) {
+		mergeObjects(newOptions, optionsArray[i]);
+	}
+	return newOptions;
+}
