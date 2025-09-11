@@ -1,6 +1,8 @@
 import Sequelize, {DatabaseError, ForeignKeyConstraintError, UniqueConstraintError, ValidationError} from "sequelize";
 
 export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}, model) {
+	let options = {};
+
 	let page;
 	if (rawPage != undefined) {
 		page = parseInt(rawPage);
@@ -21,9 +23,9 @@ export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}
 		limit = rawLimit !== null ? 25 : null;
 	}
 
-	let sortField;
-	let sortOrder;
 	if (rawSort) {
+		let sortField;
+		let sortOrder;
 		if (rawSort.endsWith("Desc")) {
 			sortField = rawSort.slice(0, -4);
 			sortOrder = "DESC";
@@ -36,24 +38,35 @@ export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}
 		}
 
 		const attributes = model.getAttributes();
-		const attribute = attributes[sortField];
-		if (!attribute) {
-			return {error: "Invalid sort field"};
+		let sortProps = attributes[sortField];
+		if (sortProps) {
+			options.order = [[sortField, sortOrder]];
+		} else {
+			const specialSort = model.specialSorts?.find(ss => ss.name == sortField);
+			if (!specialSort) {
+				return {error: "Invalid sort field"};
+			}
+
+			sortProps = specialSort;
+			options = specialSort.getOptions(sortOrder);
 		}
 
-		if (sortOrder == "DESC" && !attribute.primaryKey && attribute.allowNull != false) {
-			sortOrder = "DESC NULLS LAST";
+		if (
+			options.order[0][options.order[0].length - 1] == "DESC" &&
+			!sortProps.primaryKey &&
+			sortProps.allowNull != false
+		) {
+			options.order[0][options.order[0].length - 1] = "DESC NULLS LAST";
 		}
 	} else {
-		sortField = "createdAt";
-		sortOrder = "DESC";
+		options.order = [["createdAt", "DESC"]];
 	}
 
 	return {
 		data: {
+			...options,
 			limit,
-			offset: (page - 1) * limit,
-			order: [[sortField, sortOrder]]
+			offset: (page - 1) * limit
 		}
 	};
 }

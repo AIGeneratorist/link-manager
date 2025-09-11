@@ -62,8 +62,11 @@ export async function getTags(options) {
 	}
 
 	try {
-		const {rows, count} = await Tags.findAndCountAll(parseRes.data);
-		return {data: {results: rows, count}};
+		const [results, count] = await Promise.all([
+			Tags.findAll(parseRes.data),
+			Tags.count()
+		]);
+		return {data: {results, count}};
 	} catch (err) {
 		return errorToDbResult(err);
 	}

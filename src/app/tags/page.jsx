@@ -11,7 +11,8 @@ const sorts = [
 	{name: "Newest", value: "tagIdDesc"},
 	{name: "Oldest", value: "tagIdAsc"},
 	{name: "Slug (A-Z)", value: "slugAsc"},
-	{name: "Slug (Z-A)", value: "slugDesc"}
+	{name: "Slug (Z-A)", value: "slugDesc"},
+	{name: "Most Used", value: "linkCount"}
 ];
 
 export default async function Tags({searchParams}) {

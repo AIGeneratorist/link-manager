@@ -150,3 +150,25 @@ Links.belongsTo(Folders, {foreignKey: "folderId"});
 
 Categories.hasMany(Links, {foreignKey: "categoryId"});
 Links.belongsTo(Categories, {foreignKey: "categoryId"});
+
+Tags.specialSorts = [
+	{
+		name: "linkCount",
+		allowNull: false,
+		getOptions() {
+			return {
+				include: [{
+					model: Links,
+					attributes: [],
+					through: {attributes: []}
+				}],
+				group: "tags.tag_id",
+				order: [
+					[Sequelize.fn("COUNT", Sequelize.col("links.link_id")), "DESC"],
+					[Sequelize.col("tags.tag_id"), "ASC"]
+				],
+				subQuery: false
+			};
+		}
+	}
+];
