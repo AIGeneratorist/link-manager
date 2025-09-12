@@ -74,7 +74,7 @@ export function parseQueryParams({page: rawPage, limit: rawLimit, sort: rawSort}
 export function parseSearchQuery(query, model) {
 	const attributes = model.getAttributes();
 
-	const filters = {};
+	const options = {where: {}};
 	const defaultFilterWords = [];
 
 	const queryRegex = /(\w+):(?:"(.+?)"|(\S+))|(\S+)/g;
@@ -83,25 +83,30 @@ export function parseSearchQuery(query, model) {
 		const operator = match[1];
 		if (operator) {
 			const foundAttribute = attributes[operator];
+			const keywords = match[2] || match[3];
 			if (foundAttribute) {
 				if (match[3] == "null") {
-					filters[operator] = {[Sequelize.Op.is]: null};
+					options.where[operator] = {[Sequelize.Op.is]: null};
 				} else {
-					const keywords = match[2] || match[3];
 					if (foundAttribute.type instanceof Sequelize.BOOLEAN) {
-						filters[operator] = !(["0", "false", "no"].includes(keywords.toLowerCase()));
+						options.where[operator] = !(["0", "false", "no"].includes(keywords.toLowerCase()));
 					} else if (foundAttribute.type instanceof Sequelize.DATE) {
-						filters[operator] = new Date(keywords);
+						options.where[operator] = new Date(keywords);
 					} else if (foundAttribute.type instanceof Sequelize.INTEGER) {
-						filters[operator] = parseInt(keywords);
+						options.where[operator] = parseInt(keywords);
 					} else if (
 						foundAttribute.type instanceof Sequelize.STRING ||
 						foundAttribute.type instanceof Sequelize.TEXT
 					) {
-						filters[operator] = {
+						options.where[operator] = {
 							[Sequelize.Op.iLike]: `%${keywords.replace(/([%_])/g, "\\$1")}%`
 						};
 					}
+				}
+			} else {
+				const specialOperator = model.specialSearchOperators?.find(sso => sso.name == operator);
+				if (specialOperator) {
+					mergeObjects(options, specialOperator.getOptions(keywords));
 				}
 			}
 		} else {
@@ -109,7 +114,7 @@ export function parseSearchQuery(query, model) {
 		}
 	}
 
-	return {filters, defaultFilterWords};
+	return {searchOptions: options, defaultFilterWords};
 }
 
 export function errorToDbResult(err) {

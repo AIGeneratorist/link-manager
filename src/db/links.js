@@ -350,8 +350,13 @@ export async function getRandomLink() {
 }
 
 export async function searchLinks(query, options) {
-	const {filters, defaultFilterWords} = parseSearchQuery(query, Links);
-	if (Object.keys(filters).length == 0 && defaultFilterWords.length == 0) {
+	const {searchOptions, defaultFilterWords} = parseSearchQuery(query, Links);
+	if (
+		Object.keys(searchOptions.where).length == 0 &&
+		!searchOptions.where[Op.and] &&
+		!searchOptions.include?.some(option => option.where) &&
+		defaultFilterWords.length == 0
+	) {
 		return {data: {results: [], count: 0}};
 	}
 
@@ -360,20 +365,18 @@ export async function searchLinks(query, options) {
 		return {error: parseRes.error, status: 400};
 	}
 
-	const whereOptions = {
-		...filters,
-		url: {
-			[Op.iLike]: `%${defaultFilterWords.join("_")}%`
-		}
-	};
-
 	try {
 		const [results, count] = await Promise.all([
 			Links.findAll(
 				mergeOptions([
+					searchOptions,
 					parseRes.data,
 					{
-						where: whereOptions,
+						where: {
+							url: {
+								[Op.iLike]: `%${defaultFilterWords.join("_")}%`
+							}
+						},
 						include: [
 							{model: Folders},
 							{model: Categories},
@@ -382,7 +385,19 @@ export async function searchLinks(query, options) {
 					}
 				])
 			),
-			Links.count({where: whereOptions})
+			Links.count(
+				mergeOptions([
+					searchOptions,
+					{
+						where: {
+							url: {
+								[Op.iLike]: `%${defaultFilterWords.join("_")}%`
+							}
+						},
+						distinct: true
+					}
+				])
+			)
 		]);
 		return {data: {results, count}};
 	} catch (err) {

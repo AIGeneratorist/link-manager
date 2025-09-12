@@ -151,6 +151,31 @@ Links.belongsTo(Folders, {foreignKey: "folderId"});
 Categories.hasMany(Links, {foreignKey: "categoryId"});
 Links.belongsTo(Categories, {foreignKey: "categoryId"});
 
+Links.specialSearchOperators = [
+	{
+		name: "folder",
+		getOptions(keywords) {
+			return {
+				include: [{
+					model: Folders,
+					where: {name: keywords}
+				}]
+			};
+		}
+	},
+	{
+		name: "category",
+		getOptions(keywords) {
+			return {
+				include: [{
+					model: Categories,
+					where: {name: keywords}
+				}]
+			};
+		}
+	}
+];
+
 Tags.specialSorts = [
 	{
 		name: "linkCount",
