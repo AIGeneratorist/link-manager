@@ -173,6 +173,25 @@ Links.specialSearchOperators = [
 				}]
 			};
 		}
+	},
+	{
+		name: "tag",
+		getOptions(keywords) {
+			return {
+				where: Sequelize.literal(
+					Sequelize.Utils.formatNamedParameters(
+						`EXISTS (
+							SELECT 1 FROM links_tags
+							WHERE links_tags.link_id = links.link_id AND links_tags.tag_id = (
+								SELECT tag_id FROM tags WHERE name = :keywords
+							)
+						)`,
+						{keywords},
+						"postgres"
+					)
+				)
+			};
+		}
 	}
 ];
 
