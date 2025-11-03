@@ -1,16 +1,9 @@
-import {dirname} from "node:path";
-import {fileURLToPath} from "node:url";
-import {FlatCompat} from "@eslint/eslintrc";
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
 import {defineConfig} from "eslint/config";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({baseDirectory: __dirname});
-
-const eslintConfig = compat.extends("next/core-web-vitals").concat(
+const eslintConfig = nextCoreWebVitals.concat(
 	defineConfig({
 		files: ["**/*.js", "**/*.jsx"],
 		languageOptions: {
