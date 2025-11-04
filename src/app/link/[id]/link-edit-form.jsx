@@ -6,6 +6,7 @@ import {updateLink} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
+	NONE: "",
 	LOW: 1,
 	MEDIUM: 2,
 	HIGH: 3
@@ -20,7 +21,7 @@ export default function LinkEditForm({link}) {
 		type: link.type || "",
 		foundAt: link.foundAt || "",
 		readAt: link.readAt || "",
-		priority: link.priority || Priority.MEDIUM,
+		priority: link.priority || Priority.NONE,
 		favorited: link.favorited || false,
 		comments: link.comments || "",
 		parentLinkId: link.parentLinkId || ""
@@ -64,6 +65,7 @@ export default function LinkEditForm({link}) {
 			type: inputData.type || null,
 			foundAt: inputData.foundAt || null,
 			readAt: inputData.readAt || null,
+			priority: inputData.priority || null,
 			comments: inputData.comments || null,
 			parentLinkId: inputData.parentLinkId ? parseInt(inputData.parentLinkId) : null,
 			tags: tags.map(tag => tag.name)
@@ -176,6 +178,7 @@ export default function LinkEditForm({link}) {
 				id="sel-priority"
 				onChange={ev => setInputData({...inputData, priority: ev.target.value})}
 			>
+				<option value={Priority.NONE}>None</option>
 				<option value={Priority.LOW}>Low</option>
 				<option value={Priority.MEDIUM}>Medium</option>
 				<option value={Priority.HIGH}>High</option>

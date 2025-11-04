@@ -6,6 +6,7 @@ import {addLinksFromClient} from "@/db/links.js";
 import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
+	NONE: "",
 	LOW: 1,
 	MEDIUM: 2,
 	HIGH: 3
@@ -20,7 +21,7 @@ export default function LinkAddForm() {
 		type: "",
 		foundAt: "",
 		readAt: "",
-		priority: Priority.MEDIUM,
+		priority: Priority.NONE,
 		favorited: false,
 		comments: "",
 		parentLinkId: ""
@@ -75,6 +76,7 @@ export default function LinkAddForm() {
 			type: inputData.type || null,
 			foundAt: inputData.foundAt || null,
 			readAt: inputData.readAt || null,
+			priority: inputData.priority || null,
 			comments: inputData.comments || null,
 			parentLinkId: inputData.parentLinkId ? parseInt(inputData.parentLinkId) : null,
 			tags: tags.map(tag => tag.name)
@@ -93,7 +95,7 @@ export default function LinkAddForm() {
 			type: "",
 			foundAt: "",
 			readAt: "",
-			priority: Priority.MEDIUM,
+			priority: Priority.NONE,
 			favorited: false,
 			comments: "",
 			parentLinkId: ""
@@ -204,6 +206,7 @@ export default function LinkAddForm() {
 				id="sel-priority"
 				onChange={ev => setInputData({...inputData, priority: ev.target.value})}
 			>
+				<option value={Priority.NONE}>None</option>
 				<option value={Priority.LOW}>Low</option>
 				<option value={Priority.MEDIUM}>Medium</option>
 				<option value={Priority.HIGH}>High</option>
