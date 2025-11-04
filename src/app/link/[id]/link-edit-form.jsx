@@ -7,9 +7,11 @@ import {getDateInputValue} from "@/utils/client-utils.js";
 
 const Priority = {
 	NONE: "",
-	LOW: 1,
-	MEDIUM: 2,
-	HIGH: 3
+	VERY_LOW: 1,
+	LOW: 2,
+	MEDIUM: 3,
+	HIGH: 4,
+	VERY_HIGH: 5
 };
 
 export default function LinkEditForm({link}) {
@@ -179,9 +181,11 @@ export default function LinkEditForm({link}) {
 				onChange={ev => setInputData({...inputData, priority: ev.target.value})}
 			>
 				<option value={Priority.NONE}>None</option>
+				<option value={Priority.VERY_LOW}>Very Low</option>
 				<option value={Priority.LOW}>Low</option>
 				<option value={Priority.MEDIUM}>Medium</option>
 				<option value={Priority.HIGH}>High</option>
+				<option value={Priority.VERY_HIGH}>Very High</option>
 			</select><br />
 
 			<label htmlFor="chk-favorited">Favorite:</label>{" "}

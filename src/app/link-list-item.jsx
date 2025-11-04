@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const priorities = [null, "Low", "Medium", "High"];
+const priorities = [null, "Very Low", "Low", "Medium", "High", "Very High"];
 
 export default function LinkListItem({link, folder, category}) {
 	const folderName = folder?.name || link.folder?.name;

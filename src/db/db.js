@@ -49,7 +49,7 @@ export const Links = sequelize.define("links", {
 	},
 	priority: {
 		type: Sequelize.INTEGER,
-		validate: {isIn: [[1, 2, 3]]}
+		validate: {isIn: [[1, 2, 3, 4, 5]]}
 	},
 	favorited: {
 		type: Sequelize.BOOLEAN
