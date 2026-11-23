@@ -288,22 +288,46 @@ export async function getLinks(options) {
 		return {error: parseRes.error, status: 400};
 	}
 
-	try {
-		const [results, count] = await Promise.all([
-			Links.findAll(
+	let linkPromise;
+	if (parseRes.data.order[0].length > 2) {
+		linkPromise = (async () => {
+			const linksWithIds = await Links.findAll(
 				mergeOptions([
 					parseRes.data,
-					{
-						include: [
-							{model: Folders},
-							{model: Categories},
-							{model: Tags}
-						]
-					}
+					{attributes: ["linkId"]}
 				])
-			),
-			Links.count()
-		]);
+			);
+
+			const unsortedLinks = await Links.findAll({
+				where: {
+					linkId: {
+						[Op.in]: linksWithIds.map(link => link.linkId)
+					}
+				},
+				include: [Folders, Categories, Tags]
+			});
+
+			return linksWithIds.map(link => {
+				return unsortedLinks.find(link2 => link2.linkId == link.linkId);
+			});
+		})();
+	} else {
+		linkPromise = Links.findAll(
+			mergeOptions([
+				parseRes.data,
+				{
+					include: [
+						{model: Folders},
+						{model: Categories},
+						{model: Tags}
+					]
+				}
+			])
+		);
+	}
+
+	try {
+		const [results, count] = await Promise.all([linkPromise, Links.count()]);
 		return {data: {results, count}};
 	} catch (err) {
 		return errorToDbResult(err);
@@ -365,26 +389,61 @@ export async function searchLinks(query, options) {
 		return {error: parseRes.error, status: 400};
 	}
 
-	try {
-		const [results, count] = await Promise.all([
-			Links.findAll(
+	let linkPromise;
+	if (parseRes.data.order[0].length > 2) {
+		linkPromise = (async () => {
+			const linksWithIds = await Links.findAll(
 				mergeOptions([
 					searchOptions,
 					parseRes.data,
 					{
+						attributes: ["linkId"],
 						where: {
 							url: {
 								[Op.iLike]: `%${defaultFilterWords.join("_")}%`
 							}
-						},
-						include: [
-							{model: Folders},
-							{model: Categories},
-							{model: Tags}
-						]
+						}
 					}
 				])
-			),
+			);
+
+			const unsortedLinks = await Links.findAll({
+				where: {
+					linkId: {
+						[Op.in]: linksWithIds.map(link => link.linkId)
+					}
+				},
+				include: [Folders, Categories, Tags]
+			});
+
+			return linksWithIds.map(link => {
+				return unsortedLinks.find(link2 => link2.linkId == link.linkId);
+			});
+		})();
+	} else {
+		linkPromise = Links.findAll(
+			mergeOptions([
+				searchOptions,
+				parseRes.data,
+				{
+					where: {
+						url: {
+							[Op.iLike]: `%${defaultFilterWords.join("_")}%`
+						}
+					},
+					include: [
+						{model: Folders},
+						{model: Categories},
+						{model: Tags}
+					]
+				}
+			])
+		);
+	}
+
+	try {
+		const [results, count] = await Promise.all([
+			linkPromise,
 			Links.count(
 				mergeOptions([
 					searchOptions,

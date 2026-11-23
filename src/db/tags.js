@@ -84,8 +84,39 @@ export async function getTag(slug, options) {
 			return {error: "Tag not found", status: 404};
 		}
 
-		const [results, count] = await Promise.all([
-			Links.findAll(
+		let linkPromise;
+		if (parseRes.data.order[0].length > 2) {
+			linkPromise = (async () => {
+				const linksWithIds = await Links.findAll(
+					mergeOptions([
+						parseRes.data,
+						{
+							attributes: ["linkId"],
+							where: literal(`
+								EXISTS (
+									SELECT 1 FROM links_tags
+									WHERE links_tags.link_id = links.link_id AND links_tags.tag_id = ${tag.tagId}
+								)
+							`)
+						}
+					])
+				);
+
+				const unsortedLinks = await Links.findAll({
+					where: {
+						linkId: {
+							[Op.in]: linksWithIds.map(link => link.linkId)
+						}
+					},
+					include: [Folders, Categories, Tags]
+				});
+
+				return linksWithIds.map(link => {
+					return unsortedLinks.find(link2 => link2.linkId == link.linkId);
+				});
+			})();
+		} else {
+			linkPromise = Links.findAll(
 				mergeOptions([
 					parseRes.data,
 					{
@@ -102,7 +133,11 @@ export async function getTag(slug, options) {
 						]
 					}
 				])
-			),
+			);
+		}
+
+		const [results, count] = await Promise.all([
+			linkPromise,
 			LinksTags.count({
 				where: {tagId: tag.tagId}
 			})

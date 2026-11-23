@@ -105,8 +105,34 @@ export async function getCategory(slug, options) {
 			return {error: "Category not found", status: 404};
 		}
 
-		const [results, count] = await Promise.all([
-			Links.findAll(
+		let linkPromise;
+		if (parseRes.data.order[0].length > 2) {
+			linkPromise = (async () => {
+				const linksWithIds = await Links.findAll(
+					mergeOptions([
+						parseRes.data,
+						{
+							attributes: ["linkId"],
+							where: {categoryId: category.categoryId}
+						}
+					])
+				);
+
+				const unsortedLinks = await Links.findAll({
+					where: {
+						linkId: {
+							[Op.in]: linksWithIds.map(link => link.linkId)
+						}
+					},
+					include: [Folders, Tags]
+				});
+
+				return linksWithIds.map(link => {
+					return unsortedLinks.find(link2 => link2.linkId == link.linkId);
+				});
+			})();
+		} else {
+			linkPromise = Links.findAll(
 				mergeOptions([
 					parseRes.data,
 					{
@@ -117,7 +143,11 @@ export async function getCategory(slug, options) {
 						]
 					}
 				])
-			),
+			);
+		}
+
+		const [results, count] = await Promise.all([
+			linkPromise,
 			Links.count({
 				where: {categoryId: category.categoryId}
 			})
