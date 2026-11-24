@@ -242,5 +242,23 @@ Tags.specialSorts = [
 				subQuery: false
 			};
 		}
+	},
+	{
+		name: "recentlyUsed",
+		getOptions() {
+			return {
+				include: [{
+					model: Links,
+					attributes: [],
+					through: {attributes: []}
+				}],
+				group: "tags.tag_id",
+				order: [
+					[Sequelize.fn("MAX", Sequelize.col("links->links_tags.createdAt")), "DESC"],
+					[Sequelize.col("tags.tag_id"), "ASC"]
+				],
+				subQuery: false
+			};
+		}
 	}
 ];

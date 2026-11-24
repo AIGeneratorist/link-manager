@@ -12,7 +12,8 @@ const sorts = [
 	{name: "Oldest", value: "tagIdAsc"},
 	{name: "Slug (A-Z)", value: "slugAsc"},
 	{name: "Slug (Z-A)", value: "slugDesc"},
-	{name: "Most Used", value: "linkCount"}
+	{name: "Most Used", value: "linkCount"},
+	{name: "Recently Used", value: "recentlyUsed"}
 ];
 
 export default async function TagsPageView({params, searchParams}) {
