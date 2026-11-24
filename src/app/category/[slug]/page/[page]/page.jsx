@@ -12,6 +12,8 @@ const sorts = [
 	{name: "Oldest", value: "linkIdAsc"},
 	{name: "Title (A-Z)", value: "titleAsc"},
 	{name: "Title (Z-A)", value: "titleDesc"},
+	{name: "Folder (A-Z)", value: "folderAsc"},
+	{name: "Folder (Z-A)", value: "folderDesc"},
 	{name: "Type (A-Z)", value: "typeAsc"},
 	{name: "Type (Z-A)", value: "typeDesc"},
 	{name: "Found Date (Latest)", value: "foundAtDesc"},
